@@ -1,0 +1,337 @@
+{
+  "name": "Gen AI Web Apps",
+  "version": "1.0.0",
+  "sync": "",
+  "modes": [
+    {
+      "id": "genai@cat1",
+      "parent": 0,
+      "dir": true,
+      "text": "AI Chat & Assistants"
+    },
+    {
+      "id": "genai:chatgpt",
+      "parent": "genai@cat1",
+      "text": "ChatGPT",
+      "url": "https://chatgpt.com"
+    },
+    {
+      "id": "genai:gemini",
+      "parent": "genai@cat1",
+      "text": "Gemini",
+      "url": "https://gemini.google.com"
+    },
+    {
+      "id": "genai:deepseek",
+      "parent": "genai@cat1",
+      "text": "Deepseek",
+      "url": "https://www.deepseek.com"
+    },
+    {
+      "id": "genai:grok",
+      "parent": "genai@cat1",
+      "text": "Grok",
+      "url": "https://grok.com"
+    },
+    {
+      "id": "genai:character.ai",
+      "parent": "genai@cat1",
+      "text": "Character.ai",
+      "url": "https://character.ai"
+    },
+    {
+      "id": "genai:perplexity",
+      "parent": "genai@cat1",
+      "text": "Perplexity",
+      "url": "https://www.perplexity.ai"
+    },
+    {
+      "id": "genai:claude",
+      "parent": "genai@cat1",
+      "text": "Claude",
+      "url": "https://claude.ai"
+    },
+    {
+      "id": "genai:janitorai",
+      "parent": "genai@cat1",
+      "text": "JanitorAI",
+      "url": "https://janitorai.com"
+    },
+    {
+      "id": "genai:doubao",
+      "parent": "genai@cat1",
+      "text": "Doubao（豆包）",
+      "url": "https://www.doubao.com"
+    },
+    {
+      "id": "genai:notebooklm",
+      "parent": "genai@cat1",
+      "text": "NotebookLM",
+      "url": "https://notebooklm.google"
+    },
+    {
+      "id": "genai:spicychat",
+      "parent": "genai@cat1",
+      "text": "SpicyChat",
+      "url": "https://spicychat.ai"
+    },
+    {
+      "id": "genai:kimi",
+      "parent": "genai@cat1",
+      "text": "Kimi",
+      "url": "https://kimi.moonshot.cn"
+    },
+    {
+      "id": "genai:qwen",
+      "parent": "genai@cat1",
+      "text": "Qwen（通义千问）",
+      "url": "https://qwen.ai"
+    },
+    {
+      "id": "genai:poe",
+      "parent": "genai@cat1",
+      "text": "Poe",
+      "url": "https://poe.com"
+    },
+    {
+      "id": "genai:hailuoai",
+      "parent": "genai@cat1",
+      "text": "Hailuo AI（海螺）",
+      "url": "https://hailuoai.com"
+    },
+    {
+      "id": "genai:metaai",
+      "parent": "genai@cat1",
+      "text": "Meta AI",
+      "url": "https://www.meta.ai"
+    },
+    {
+      "id": "genai:monica",
+      "parent": "genai@cat1",
+      "text": "Monica",
+      "url": "https://monica.im"
+    },
+    {
+      "id": "genai:joi",
+      "parent": "genai@cat1",
+      "text": "Joi",
+      "url": "https://joi.ai"
+    },
+    {
+      "id": "genai:juicychat",
+      "parent": "genai@cat1",
+      "text": "JuicyChat",
+      "url": "https://juicychat.ai"
+    },
+    {
+      "id": "genai:candy.ai",
+      "parent": "genai@cat1",
+      "text": "Candy.ai（Candy Network）",
+      "url": "https://candy.ai"
+    },
+    {
+      "id": "genai:crushonai",
+      "parent": "genai@cat1",
+      "text": "CrushOn AI",
+      "url": "https://crushon.ai"
+    },
+    {
+      "id": "genai@cat2",
+      "parent": 0,
+      "dir": true,
+      "text": "Content Generation"
+    },
+    {
+      "id": "genai:suno",
+      "parent": "genai@cat2",
+      "text": "Suno",
+      "url": "https://www.suno.ai"
+    },
+    {
+      "id": "genai:polybuzz",
+      "parent": "genai@cat2",
+      "text": "PolyBuzz",
+      "url": "https://polybuzz.ai"
+    },
+    {
+      "id": "genai:seaart",
+      "parent": "genai@cat2",
+      "text": "SeaArt",
+      "url": "https://www.seaart.ai"
+    },
+    {
+      "id": "genai:elevenlabs",
+      "parent": "genai@cat2",
+      "text": "ElevenLabs",
+      "url": "https://elevenlabs.io"
+    },
+    {
+      "id": "genai:midjourney",
+      "parent": "genai@cat2",
+      "text": "Midjourney",
+      "url": "https://www.midjourney.com"
+    },
+    {
+      "id": "genai:klingai",
+      "parent": "genai@cat2",
+      "text": "KlingAI",
+      "url": "https://klingai.com"
+    },
+    {
+      "id": "genai:deepai",
+      "parent": "genai@cat2",
+      "text": "DeepAI",
+      "url": "https://deepai.org"
+    },
+    {
+      "id": "genai:leonardo.ai",
+      "parent": "genai@cat2",
+      "text": "Leonardo.ai",
+      "url": "https://leonardo.ai"
+    },
+    {
+      "id": "genai:remaker",
+      "parent": "genai@cat2",
+      "text": "Remaker",
+      "url": "https://remaker.ai"
+    },
+    {
+      "id": "genai:ourdream.ai",
+      "parent": "genai@cat2",
+      "text": "ourdream.ai",
+      "url": "https://ourdream.ai"
+    },
+    {
+      "id": "genai:manus",
+      "parent": "genai@cat2",
+      "text": "Manus",
+      "url": "https://www.manus.ai"
+    },
+    {
+      "id": "genai@cat3",
+      "parent": 0,
+      "dir": true,
+      "text": "Code & Developer"
+    },
+    {
+      "id": "genai:googleaistudio",
+      "parent": "genai@cat3",
+      "text": "Google AI Studio",
+      "url": "https://aistudio.google.com"
+    },
+    {
+      "id": "genai:huggingface",
+      "parent": "genai@cat3",
+      "text": "Hugging Face",
+      "url": "https://huggingface.co"
+    },
+    {
+      "id": "genai:lovable",
+      "parent": "genai@cat3",
+      "text": "Lovable",
+      "url": "https://lovable.dev"
+    },
+    {
+      "id": "genai:cursor",
+      "parent": "genai@cat3",
+      "text": "Cursor",
+      "url": "https://www.cursor.com"
+    },
+    {
+      "id": "genai:replit",
+      "parent": "genai@cat3",
+      "text": "Replit",
+      "url": "https://replit.com"
+    },
+    {
+      "id": "genai:civitai",
+      "parent": "genai@cat3",
+      "text": "Civitai",
+      "url": "https://civitai.com"
+    },
+    {
+      "id": "genai:adot",
+      "parent": "genai@cat3",
+      "text": "Adot",
+      "url": "https://adot.ai"
+    },
+    {
+      "id": "genai@cat4",
+      "parent": 0,
+      "dir": true,
+      "text": "Writing & Productivity"
+    },
+    {
+      "id": "genai:quark",
+      "parent": "genai@cat4",
+      "text": "Quark",
+      "url": "https://www.myquark.cn"
+    },
+    {
+      "id": "genai:quillbot",
+      "parent": "genai@cat4",
+      "text": "QuillBot",
+      "url": "https://quillbot.com"
+    },
+    {
+      "id": "genai:gamma",
+      "parent": "genai@cat4",
+      "text": "Gamma",
+      "url": "https://gamma.app"
+    },
+    {
+      "id": "genai:turboscribe",
+      "parent": "genai@cat4",
+      "text": "TurboScribe",
+      "url": "https://turboscribe.ai"
+    },
+    {
+      "id": "genai:zerogpt",
+      "parent": "genai@cat4",
+      "text": "ZeroGPT",
+      "url": "https://www.zerogpt.com"
+    },
+    {
+      "id": "genai:googlelabs",
+      "parent": "genai@cat4",
+      "text": "Google Labs",
+      "url": "https://labs.google"
+    },
+    {
+      "id": "genai@cat5",
+      "parent": 0,
+      "dir": true,
+      "text": "Image & Video Editing"
+    },
+    {
+      "id": "genai:remove.bg",
+      "parent": "genai@cat5",
+      "text": "Remove.bg",
+      "url": "https://www.remove.bg"
+    },
+    {
+      "id": "genai:pixelcut",
+      "parent": "genai@cat5",
+      "text": "Pixelcut",
+      "url": "https://www.pixelcut.ai"
+    },
+    {
+      "id": "genai:photoroom",
+      "parent": "genai@cat5",
+      "text": "Photoroom",
+      "url": "https://www.photoroom.com"
+    },
+    {
+      "id": "genai:cutout.pro",
+      "parent": "genai@cat5",
+      "text": "Cutout.pro",
+      "url": "https://www.cutout.pro"
+    },
+    {
+      "id": "genai:veed",
+      "parent": "genai@cat5",
+      "text": "VEED",
+      "url": "https://www.veed.io"
+    }
+  ]
+}
