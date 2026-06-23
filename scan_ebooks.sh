@@ -32,19 +32,47 @@ if recursive:
 else:
     files = [f for f in p.iterdir() if f.is_file() and f.suffix.lower() in exts]
 
-# Natural sort by filename (numeric-aware, case-insensitive)
-import re
+# macOS-like localized standard ordering: symbols -> Latin -> CJK, with numeric-aware natural sorting
+import re, unicodedata
 _ns_re = re.compile(r'(\d+)')
+
+def char_group(ch):
+    cat = unicodedata.category(ch)
+    # P*: punctuation, S*: symbol
+    if cat.startswith('P') or cat.startswith('S'):
+        return 0
+    # Latin letters
+    name = unicodedata.name(ch, '')
+    if 'LATIN' in name or ('a' <= ch.lower() <= 'z'):
+        return 1
+    # Common CJK ranges
+    if '\u4e00' <= ch <= '\u9fff' or '\u3400' <= ch <= '\u4dbf' or '\U00020000' <= ch <= '\U0002a6df':
+        return 2
+    return 3
+
+def token_group(token):
+    counts = [0,0,0,0]
+    for ch in token:
+        counts[char_group(ch)] += 1
+    if sum(counts) == 0:
+        return 3
+    # return index of dominant category
+    return counts.index(max(counts))
+
+def normalize_token(tok):
+    return unicodedata.normalize('NFKC', tok).casefold()
 
 def natural_key(s):
     parts = _ns_re.split(s)
     key = []
     for p in parts:
         if p.isdigit():
-            key.append(int(p))
+            # numbers sort by numeric value; is_number=0 so numbers come before non-numbers at same position
+            key.append((0, 0, int(p)))
         else:
-            # casefold for better Unicode case-insensitive comparison
-            key.append(p.casefold())
+            g = token_group(p)
+            # is_number=1 for non-numeric tokens; group orders: 0(symbol),1(latin),2(cjk),3(other)
+            key.append((1, g, normalize_token(p)))
     return key
 
 files.sort(key=lambda x: natural_key(x.name))
