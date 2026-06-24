@@ -119,6 +119,14 @@ n_targets=${#targets[@]}
   fi
 } > "$report"
 
+# If any files were skipped (no leading numeric prefix), append info to report
+if [ ${#skipped_files[@]} -gt 0 ]; then
+  {
+    echo "\nNote: ${#skipped_files[@]} files were skipped because they lack a leading numeric prefix:";
+    for s in "${skipped_files[@]}"; do echo "  - $s"; done;
+  } >> "$report"
+fi
+
 count=$(( n_files < n_targets ? n_files : n_targets ))
 
 # Prepare arrays
