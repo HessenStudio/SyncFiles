@@ -87,7 +87,9 @@ sorted_files=($(for f in "${files[@]}"; do
   bn=$(basename "$f")
   # allow optional leading whitespace before numeric prefix (some files have spaces before numbers)
   if [[ "$bn" =~ ^[[:space:]]*([0-9]+) ]]; then
-    num=${BASH_REMATCH[1]}
+    numstr=${BASH_REMATCH[1]}
+    # force decimal interpretation (avoid octal errors when numbers have leading zeros)
+    num=$((10#$numstr))
     # zero-pad numeric key to keep fixed width for lexical numeric sort; include original basename for tie-breaker
     printf "%09d:::%s:::%s\n" "$num" "$bn" "$f"
   else
