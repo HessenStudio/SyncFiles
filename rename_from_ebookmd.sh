@@ -85,9 +85,10 @@ IFS=$'\n'
 # Build lines only for files that have a leading numeric prefix
 sorted_files=($(for f in "${files[@]}"; do
   bn=$(basename "$f")
-  if [[ "$bn" =~ ^([0-9]+) ]]; then
+  # allow optional leading whitespace before numeric prefix (some files have spaces before numbers)
+  if [[ "$bn" =~ ^[[:space:]]*([0-9]+) ]]; then
     num=${BASH_REMATCH[1]}
-    # zero-pad numeric key to keep fixed width for lexical numeric sort; include name for tie-breaker
+    # zero-pad numeric key to keep fixed width for lexical numeric sort; include original basename for tie-breaker
     printf "%09d:::%s:::%s\n" "$num" "$bn" "$f"
   else
     # skip files without numeric prefix
@@ -100,7 +101,7 @@ unset IFS
 skipped_files=()
 for f in "${files[@]}"; do
   bn=$(basename "$f")
-  if [[ ! "$bn" =~ ^([0-9]+) ]]; then
+  if [[ ! "$bn" =~ ^[[:space:]]*([0-9]+) ]]; then
     skipped_files+=("$bn")
   fi
 done
