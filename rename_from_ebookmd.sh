@@ -80,20 +80,30 @@ for ext in ${auth_exts}; do
 done
 shopt -u nullglob
 
-# Sort files by numeric prefix if present (files should have leading digits as you indicate).
-# Files without a numeric prefix will be placed at the end, sorted lexicographically.
+# Sort files by numeric prefix if present (files must have leading digits). Files without numeric prefix are skipped.
 IFS=$'\n'
+# Build lines only for files that have a leading numeric prefix
 sorted_files=($(for f in "${files[@]}"; do
   bn=$(basename "$f")
   if [[ "$bn" =~ ^([0-9]+) ]]; then
     num=${BASH_REMATCH[1]}
+    # zero-pad numeric key to keep fixed width for lexical numeric sort; include name for tie-breaker
+    printf "%09d:::%s:::%s\n" "$num" "$bn" "$f"
   else
-    num=999999999
+    # skip files without numeric prefix
+    continue
   fi
-  # zero-pad numeric key to keep fixed width for lexical numeric sort; include name for tie-breaker
-  printf "%09d:::%s:::%s\n" "$num" "$bn" "$f"
 done | LC_ALL=C sort -t: -k1,1n -k2,2f | awk -F':::' '{print $3}'))
 unset IFS
+
+# Optionally collect skipped files for reporting
+skipped_files=()
+for f in "${files[@]}"; do
+  bn=$(basename "$f")
+  if [[ ! "$bn" =~ ^([0-9]+) ]]; then
+    skipped_files+=("$bn")
+  fi
+done
 
 n_files=${#sorted_files[@]}
 n_targets=${#targets[@]}
