@@ -238,9 +238,11 @@ if [ "$count" -gt 0 ]; then
   done
 fi
 
-# Ensure final target names use full-width separator '｜'
+# Ensure final target names have no leading numeric prefix and separator (user expects plain filenames)
+# Remove any leading digits followed by ASCII '|' or fullwidth '｜' and optional spaces
 for i in "${!mapped_targets[@]}"; do
-  mapped_targets[$i]="$(printf "%s" "${mapped_targets[$i]}" | sed 's/|/｜/g')"
+  cleaned=$(printf "%s" "${mapped_targets[$i]}" | sed -E 's/^[[:space:]]*[0-9]+[[:space:]]*(\|｜)[[:space:]]*//')
+  mapped_targets[$i]="$cleaned"
 done
 
 # Phase 2: move temps to final target names (or simulate)
