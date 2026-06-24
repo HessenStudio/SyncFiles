@@ -129,6 +129,16 @@ fi
 
 count=$(( n_files < n_targets ? n_files : n_targets ))
 
+# If nothing to map, finish early
+if [ "$count" -le 0 ]; then
+  {
+    echo "No mappings to perform (either no files with numeric prefixes or no targets)." >> "$report"
+    echo "Rename run complete. Report written to $report"
+  }
+  # If any files were skipped, they are already reported; exit successfully for dry-run or live
+  exit 0
+fi
+
 # Prepare arrays
 declare -a temps
 declare -a mapped_targets
