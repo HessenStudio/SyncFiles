@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chart Generator</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            margin: 2em;
+        }
+        .tab {
+            overflow: hidden;
+            border: 1px solid #ccc;
+            background-color: #f1f1f1;
+        }
+        .tab button {
+            background-color: inherit;
+            float: left;
+            border: none;
+            outline: none;
+            cursor: pointer;
+            padding: 14px 16px;
+            transition: 0.3s;
+        }
+        .tab button:hover {
+            background-color: #ddd;
+        }
+        .tab button.active {
+            background-color: #ccc;
+        }
+        .tabcontent {
+            display: none;
+            padding: 6px 12px;
+            border: 1px solid #ccc;
+            border-top: none;
+        }
+        textarea {
+            width: 100%;
+            height: 100px;
+            margin-bottom: 1em;
+        }
+        #code-input {
+            height: 300px;
+        }
+        #chart-container {
+            margin-top: 2em;
+            min-height: 300px;
+        }
+        img {
+            max-width: 100%;
+            border: 1px solid #ccc;
+        }
+        .form-row {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5em;
+            margin-bottom: 1em;
+        }
+        input, select, textarea {
+            padding: 5px;
+            width: 100%;
+            box-sizing: border-box;
+        }
+        #dynamic-form {
+            border: 1px solid #ccc;
+            padding: 1em;
+        }
+    </style>
+</head>
+<body>
+    <h1>Chart Generator</h1>
+
+    <div class="tab">
+        <button class="tablinks" onclick="openTab(event, 'code-mode')" id="defaultOpen">Code Mode</button>
+        <button class="tablinks" onclick="openTab(event, 'form-mode')">Form Mode</button>
+    </div>
+
+    <div id="code-mode" class="tabcontent">
+        <h3>Python Code Editor</h3>
+        <p>Paste your Python Matplotlib code below. The code must create a figure object named <code>fig</code>.</p>
+        <textarea id="code-input" placeholder="# Example:
+import matplotlib.pyplot as plt
+
+fig, ax = plt.subplots()
+ax.plot([1, 2, 3, 4], [1, 4, 2, 3])
+ax.set_title('My Chart')"></textarea>
+        <button id="generate-from-code">Generate from Code</button>
+    </div>
+
+    <div id="form-mode" class="tabcontent">
+        <h3>Dynamic Form</h3>
+        <div id="chart-type-buttons">
+            <button onclick="generateForm('bar')">Bar Chart</button>
+            <button onclick="generateForm('line')">Line Chart</button>
+            <button onclick="generateForm('scatter')">Scatter Plot</button>
+            <button onclick="generateForm('pie')">Pie Chart</button>
+            <button onclick="generateForm('histogram')">Histogram</button>
+            <button onclick="generateForm('box')">Box Plot</button>
+        </div>
+        <div id="dynamic-form"></div>
+    </div>
+
+    <div id="chart-container">
+        <img id="chart-img" src="" alt="Generated Chart will appear here">
+    </div>
+
+    <script>
+        function openTab(evt, tabName) {
+            var i, tabcontent, tablinks;
+            tabcontent = document.getElementsByClassName("tabcontent");
+            for (i = 0; i < tabcontent.length; i++) {
+                tabcontent[i].style.display = "none";
+            }
+            tablinks = document.getElementsByClassName("tablinks");
+            for (i = 0; i < tablinks.length; i++) {
+                tablinks[i].className = tablinks[i].className.replace(" active", "");
+            }
+            document.getElementById(tabName).style.display = "block";
+            evt.currentTarget.className += " active";
+        }
+        document.getElementById("defaultOpen").click();
+
+        document.getElementById('generate-from-code').addEventListener('click', async () => {
+            const code = document.getElementById('code-input').value;
+            generateChart(code);
+        });
+
+        function generateForm(chartType) {
+            const formContainer = document.getElementById('dynamic-form');
+            let formHtml = `<h3>${chartType.charAt(0).toUpperCase() + chartType.slice(1)} Chart</h3>`;
+
+            // Common Data Inputs
+            switch (chartType) {
+                case 'bar':
+                case 'line':
+                case 'scatter':
+                    formHtml += `
+                        <div class="form-row">
+                            <label for="title">Title:</label>
+                            <input type="text" id="title" value="My ${chartType} Chart">
+                        </div>
+                        <div class="form-row">
+                            <label for="x-label">X-axis Label:</label>
+                            <input type="text" id="x-label" value="X Axis">
+                        </div>
+                        <div class="form-row">
+                            <label for="y-label">Y-axis Label:</label>
+                            <input type="text" id="y-label" value="Y Axis">
+                        </div>
+                        <div class="form-row">
+                            <label for="x-data">X Data (one value per line):</label>
+                            <textarea id="x-data">A\nB\nC\nD</textarea>
+                        </div>
+                        <div class="form-row">
+                            <label for="y-data">Y Data (one value per line):</label>
+                            <textarea id="y-data">10\n25\n15\n30</textarea>
+                        </div>
+                    `;
+                    break;
+                case 'pie':
+                    formHtml += `
+                        <div class="form-row">
+                            <label for="title">Title:</label>
+                            <input type="text" id="title" value="Pie Distribution">
+                        </div>
+                        <div class="form-row">
+                            <label for="labels">Labels (one per line):</label>
+                            <textarea id="labels">Red\nGreen\nBlue</textarea>
+                        </div>
+                        <div class="form-row">
+                            <label for="sizes">Sizes (one per line):</label>
+                            <textarea id="sizes">40\n35\n25</textarea>
+                        </div>
+                    `;
+                    break;
+                case 'histogram':
+                    formHtml += `
+                        <div class="form-row">
+                            <label for="title">Title:</label>
+                            <input type="text" id="title" value="Frequency Distribution">
+                        </div>
+                        <div class="form-row">
+                            <label for="data">Data Points (one per line):</label>
+                            <textarea id="data">1\n2\n2\n3\n3\n3\n4\n4\n5</textarea>
+                        </div>
+                        <div class="form-row">
+                            <label for="bins">Number of Bins:</label>
+                            <input type="number" id="bins" value="5">
+                        </div>
+                    `;
+                    break;
+                case 'box':
+                    formHtml += `
+                        <div class="form-row">
+                            <label for="title">Title:</label>
+                            <input type="text" id="title" value="Box Plot Analysis">
+                        </div>
+                        <div class="form-row">
+                            <label for="data">Data Sets (comma separated values per line):</label>
+                            <textarea id="data">1,2,3,4,5,6,7\n2,4,6,8,10\n1,1,2,3,5,8</textarea>
+                        </div>
+                        <div class="form-row">
+                            <label for="labels">Group Labels (one per line):</label>
+                            <textarea id="labels">Group A\nGroup B\nGroup C</textarea>
+                        </div>
+                    `;
+                    break;
+            }
+
+            // Style Options
+            formHtml += `<h4>Style Options</h4><div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">`;
+            
+            if (chartType !== 'pie') {
+                formHtml += `
+                    <div class="form-row">
+                        <label for="color">Primary Color:</label>
+                        <input type="color" id="color" value="#3498db">
+                    </div>
+                `;
+            }
+
+            if (['line', 'scatter'].includes(chartType)) {
+                formHtml += `
+                    <div class="form-row">
+                        <label for="marker">Marker Style:</label>
+                        <select id="marker">
+                            <option value="o">Circle</option>
+                            <option value="s">Square</option>
+                            <option value="^">Triangle</option>
+                            <option value="*">Star</option>
+                            <option value="">None</option>
+                        </select>
+                    </div>
+                `;
+            }
+
+            if (chartType === 'line') {
+                formHtml += `
+                    <div class="form-row">
+                        <label for="linestyle">Line Style:</label>
+                        <select id="linestyle">
+                            <option value="-">Solid</option>
+                            <option value="--">Dashed</option>
+                            <option value=":">Dotted</option>
+                            <option value="-.">Dash-dot</option>
+                        </select>
+                    </div>
+                `;
+            }
+
+            formHtml += `
+                <div class="form-row" style="flex-direction: row; align-items: center; gap: 10px;">
+                    <input type="checkbox" id="show-grid" style="width: auto;">
+                    <label for="show-grid">Show Grid</label>
+                </div>
+            </div>`;
+
+            formHtml += `<button onclick="generateChartFromForm('${chartType}')" style="margin-top: 15px; padding: 10px; background: #2ecc71; color: white; border: none; cursor: pointer;">Generate Chart</button>`;
+            formContainer.innerHTML = formHtml;
+        }
+
+        function processTextareaData(data) {
+            return data.split('\n').filter(line => line.trim() !== '').map(line => line.trim()).join(',');
+        }
+        
+        function processTextareaDataAsString(data) {
+            return data.split('\n').filter(line => line.trim() !== '').map(line => `'${line.trim()}'`).join(',');
+        }
+
+        function generateChartFromForm(chartType) {
+            const title = document.getElementById('title').value;
+            const color = document.getElementById('color')?.value || '#3498db';
+            const showGrid = document.getElementById('show-grid').checked;
+            
+            let code = "import matplotlib.pyplot as plt\nimport numpy as np\n\nfig, ax = plt.subplots(figsize=(10, 6))\n";
+
+            switch (chartType) {
+                case 'bar':
+                case 'line':
+                case 'scatter':
+                    const xLabel = document.getElementById('x-label').value;
+                    const yLabel = document.getElementById('y-label').value;
+                    const xData = document.getElementById('x-data').value;
+                    const yData = document.getElementById('y-data').value;
+                    
+                    let xDataArr;
+                    if (chartType === 'bar' || isNaN(parseFloat(xData.split('\n')[0]))) {
+                        xDataArr = `[${processTextareaDataAsString(xData)}]`;
+                    } else {
+                        xDataArr = `[${processTextareaData(xData)}]`;
+                    }
+                    const yDataArr = `[${processTextareaData(yData)}]`;
+
+                    if (chartType === 'bar') {
+                        code += `ax.bar(${xDataArr}, ${yDataArr}, color='${color}')\n`;
+                    } else if (chartType === 'line') {
+                        const marker = document.getElementById('marker').value;
+                        const linestyle = document.getElementById('linestyle').value;
+                        code += `ax.plot(${xDataArr}, ${yDataArr}, color='${color}', marker='${marker}', linestyle='${linestyle}')\n`;
+                    } else {
+                        const marker = document.getElementById('marker').value;
+                        code += `ax.scatter(${xDataArr}, ${yDataArr}, color='${color}', marker='${marker}')\n`;
+                    }
+                    code += `ax.set_xlabel('${xLabel}')\nax.set_ylabel('${yLabel}')\n`;
+                    break;
+
+                case 'pie':
+                    const labels = document.getElementById('labels').value;
+                    const sizes = document.getElementById('sizes').value;
+                    const labelsArr = `[${processTextareaDataAsString(labels)}]`;
+                    const sizesArr = `[${processTextareaData(sizes)}]`;
+                    code += `ax.pie(${sizesArr}, labels=${labelsArr}, autopct='%1.1f%%', startangle=140)\nax.axis('equal')\n`;
+                    break;
+
+                case 'histogram':
+                    const histData = document.getElementById('data').value;
+                    const bins = document.getElementById('bins').value;
+                    const histDataArr = `[${processTextareaData(histData)}]`;
+                    code += `ax.hist(${histDataArr}, bins=${bins}, color='${color}', edgecolor='black')\n`;
+                    break;
+
+                case 'box':
+                    const boxLines = document.getElementById('data').value.split('\n').filter(l => l.trim());
+                    const boxLabels = document.getElementById('labels').value.split('\n').filter(l => l.trim());
+                    const boxDataStr = boxLines.map(line => `[${line}]`).join(', ');
+                    const boxLabelsStr = boxLabels.map(l => `'${l}'`).join(', ');
+                    code += `ax.boxplot([${boxDataStr}], labels=[${boxLabelsStr}])\n`;
+                    break;
+            }
+
+            code += `ax.set_title('${title}', fontsize=14, fontweight='bold')\n`;
+            if (showGrid) code += `ax.grid(True, linestyle='--', alpha=0.7)\n`;
+            code += `fig.tight_layout()\n`;
+            
+            generateChart(code);
+        }
+
+        async function generateChart(code) {
+            const imgElement = document.getElementById('chart-img');
+
+            try {
+                const response = await fetch('/generate', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ code })
+                });
+
+                if (!response.ok) {
+                    const error = await response.json();
+                    alert(`Error: ${error.error}`);
+                    return;
+                }
+
+                const result = await response.json();
+                imgElement.src = `data:image/png;base64,${result.image}`;
+            } catch (error) {
+                console.error('Request failed:', error);
+                alert('An unexpected error occurred.');
+            }
+        }
+    </script>
+</body>
+</html>

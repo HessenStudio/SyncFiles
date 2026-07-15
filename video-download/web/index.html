@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vidget - 一鍵影片下載</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; background-color: #0f172a; color: #f8fafc; }
+        .glass { background: rgba(30, 41, 59, 0.7); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.1); }
+        .progress-bar { transition: width 0.3s ease-in-out; }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #1e293b; }
+        ::-webkit-scrollbar-thumb { background: #475569; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #64748b; }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+    <div class="max-w-2xl w-full space-y-8">
+        <div class="text-center">
+            <h1 class="text-5xl font-extrabold tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-emerald-400 mb-2">
+                VIDGET
+            </h1>
+            <p class="text-slate-400 text-lg">YouTube • X (Twitter) • TikTok 影片一鍵下載</p>
+        </div>
+
+        <div class="glass rounded-3xl p-8 shadow-2xl">
+            <div class="space-y-6">
+                <div class="relative">
+                    <input type="text" id="urlInput" placeholder="在此貼上影片網址..." 
+                        class="w-full bg-slate-900/50 border border-slate-700 rounded-2xl py-4 pl-12 pr-4 text-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all placeholder-slate-500">
+                    <i class="fas fa-link absolute left-4 top-1/2 -translate-y-1/2 text-slate-500"></i>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <button id="downloadBtn" class="bg-gradient-to-r from-blue-600 to-blue-500 hover:from-blue-500 hover:to-blue-400 py-4 rounded-2xl font-bold text-white shadow-lg shadow-blue-500/20 transition-all active:scale-95 flex items-center justify-center space-x-2">
+                        <i class="fas fa-download"></i>
+                        <span>開始下載</span>
+                    </button>
+                    <button id="clipboardBtn" class="bg-slate-800 hover:bg-slate-700 py-4 rounded-2xl font-bold text-white transition-all active:scale-95 flex items-center justify-center space-x-2">
+                        <i class="fas fa-paste"></i>
+                        <span>讀取剪貼簿</span>
+                    </button>
+                </div>
+
+                <div id="progressSection" class="hidden space-y-4 pt-4 border-t border-slate-700/50">
+                    <div class="flex justify-between items-center text-sm font-medium">
+                        <span id="statusText" class="text-blue-400">正在準備下載...</span>
+                        <span id="percentText" class="text-slate-400">0%</span>
+                    </div>
+                    <div class="w-full bg-slate-800 rounded-full h-2.5 overflow-hidden">
+                        <div id="progressBar" class="progress-bar bg-gradient-to-r from-blue-500 to-emerald-500 h-full w-0"></div>
+                    </div>
+                    <div class="flex justify-between text-xs text-slate-500">
+                        <span id="speedText">速度: --</span>
+                        <span id="etaText">剩餘時間: --:--</span>
+                    </div>
+                </div>
+
+                <div class="space-y-2">
+                    <div class="flex items-center justify-between text-xs text-slate-500 px-1">
+                        <span>日誌輸出</span>
+                        <button id="clearLogs" class="hover:text-slate-300">清除</button>
+                    </div>
+                    <div id="logConsole" class="bg-slate-950/80 rounded-xl p-4 h-48 overflow-y-auto font-mono text-xs text-slate-400 space-y-1 border border-slate-800/50">
+                        <div class="text-slate-600 italic">// 等待任務啟動...</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="flex items-center justify-center space-x-6 text-slate-500 text-sm">
+            <div class="flex items-center space-x-1">
+                <i class="fas fa-folder-open"></i>
+                <span>儲存至 ~/Movies</span>
+            </div>
+            <div class="flex items-center space-x-1">
+                <i class="fas fa-check-circle text-emerald-500"></i>
+                <span>1080p 優先</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const STORAGE_KEY = 'vidget.activeJobId';
+        const POLL_INTERVAL = 800;
+        const POLL_TIMEOUT = 2 * 60 * 60 * 1000;
+
+        const urlInput = document.getElementById('urlInput');
+        const downloadBtn = document.getElementById('downloadBtn');
+        const clipboardBtn = document.getElementById('clipboardBtn');
+        const logConsole = document.getElementById('logConsole');
+        const progressSection = document.getElementById('progressSection');
+        const progressBar = document.getElementById('progressBar');
+        const statusText = document.getElementById('statusText');
+        const percentText = document.getElementById('percentText');
+        const speedText = document.getElementById('speedText');
+        const etaText = document.getElementById('etaText');
+
+        let pollTimer = null;
+        let pollStartedAt = null;
+        let renderedLogCount = 0;
+        let activeJobId = null;
+
+        const logColors = {
+            info: 'text-slate-400',
+            success: 'text-emerald-400',
+            error: 'text-rose-400',
+            warn: 'text-amber-400',
+            debug: 'text-slate-600',
+            raw: 'text-slate-500'
+        };
+
+        function setButtonBusy(busy) {
+            downloadBtn.disabled = busy;
+            downloadBtn.classList.toggle('opacity-50', busy);
+            downloadBtn.classList.toggle('cursor-not-allowed', busy);
+        }
+
+        function appendLog(text, type = 'info') {
+            const entry = document.createElement('div');
+            entry.className = logColors[type] || logColors.info;
+            entry.textContent = `[${new Date().toLocaleTimeString()}] ${text}`;
+            logConsole.appendChild(entry);
+            logConsole.scrollTop = logConsole.scrollHeight;
+        }
+
+        function resetLogs() {
+            logConsole.innerHTML = '';
+            renderedLogCount = 0;
+        }
+
+        function updateProgress(progress) {
+            const p = progress?.percent || 0;
+            progressBar.style.width = `${p}%`;
+            percentText.textContent = `${p}%`;
+            speedText.textContent = `速度: ${progress?.speed || '--'}`;
+            etaText.textContent = `剩餘時間: ${progress?.eta || '--:--'}`;
+        }
+
+        function updateStatus(job) {
+            progressSection.classList.remove('hidden');
+
+            if (job.status === 'queued') {
+                statusText.textContent = '排隊等待中...';
+                statusText.className = 'text-amber-400';
+            } else if (job.status === 'running') {
+                statusText.textContent = '正在下載影片數據...';
+                statusText.className = 'text-blue-400';
+            } else if (job.status === 'completed') {
+                statusText.textContent = '下載成功！';
+                statusText.className = 'text-emerald-400';
+            } else if (job.status === 'failed') {
+                statusText.textContent = '下載失敗';
+                statusText.className = 'text-rose-400';
+            }
+
+            updateProgress(job.progress);
+        }
+
+        function renderNewLogs(logs) {
+            for (let i = renderedLogCount; i < logs.length; i++) {
+                const entry = logs[i];
+                appendLog(entry.message, entry.level);
+            }
+            renderedLogCount = logs.length;
+        }
+
+        function stopPolling() {
+            if (pollTimer) {
+                clearInterval(pollTimer);
+                pollTimer = null;
+            }
+            pollStartedAt = null;
+            activeJobId = null;
+            localStorage.removeItem(STORAGE_KEY);
+            setButtonBusy(false);
+        }
+
+        async function pollJob(jobId) {
+            try {
+                const res = await fetch(`/api/jobs/${jobId}`);
+                if (!res.ok) {
+                    if (res.status === 404) {
+                        appendLog('任務不存在或已過期', 'error');
+                        stopPolling();
+                    }
+                    return;
+                }
+
+                const job = await res.json();
+                updateStatus(job);
+                renderNewLogs(job.logs || []);
+
+                if (job.status === 'completed') {
+                    appendLog('可繼續下載下一個影片', 'success');
+                    stopPolling();
+                } else if (job.status === 'failed') {
+                    if (job.error) appendLog(job.error, 'error');
+                    stopPolling();
+                }
+            } catch (err) {
+                appendLog(`輪詢錯誤: ${err.message}`, 'warn');
+            }
+
+            if (pollStartedAt && Date.now() - pollStartedAt > POLL_TIMEOUT) {
+                appendLog('輪詢逾時，已停止追蹤', 'warn');
+                stopPolling();
+            }
+        }
+
+        function startPolling(jobId) {
+            stopPolling();
+            activeJobId = jobId;
+            pollStartedAt = Date.now();
+            localStorage.setItem(STORAGE_KEY, jobId);
+            setButtonBusy(true);
+            progressSection.classList.remove('hidden');
+
+            pollJob(jobId);
+            pollTimer = setInterval(() => pollJob(jobId), POLL_INTERVAL);
+        }
+
+        async function startDownload() {
+            const url = urlInput.value.trim();
+            if (!url) {
+                appendLog('請輸入影片網址', 'error');
+                return;
+            }
+
+            resetLogs();
+            setButtonBusy(true);
+            appendLog(`提交任務: ${url}`, 'info');
+
+            try {
+                const res = await fetch('/api/download', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ url })
+                });
+
+                const data = await res.json();
+                if (!res.ok) {
+                    appendLog(data.error || '提交失敗', 'error');
+                    setButtonBusy(false);
+                    return;
+                }
+
+                appendLog(`任務已建立 (${data.platform})`, 'info');
+                startPolling(data.job_id);
+            } catch (err) {
+                appendLog(`連線錯誤: ${err.message}`, 'error');
+                setButtonBusy(false);
+            }
+        }
+
+        async function loadClipboard(auto = false) {
+            try {
+                const res = await fetch('/api/clipboard');
+                const data = await res.json();
+                if (data.url) {
+                    urlInput.value = data.url;
+                    if (!auto) appendLog('已從剪貼簿讀取內容');
+                    else appendLog('已自動填入剪貼簿 URL', 'info');
+                } else if (!auto) {
+                    appendLog('剪貼簿中未找到 URL', 'warn');
+                }
+            } catch (err) {
+                if (!auto) appendLog('讀取剪貼簿失敗', 'error');
+            }
+        }
+
+        async function resumeActiveJob() {
+            const savedId = localStorage.getItem(STORAGE_KEY);
+            if (!savedId) return;
+
+            try {
+                const res = await fetch(`/api/jobs/${savedId}`);
+                if (!res.ok) {
+                    localStorage.removeItem(STORAGE_KEY);
+                    return;
+                }
+
+                const job = await res.json();
+                if (job.status === 'queued' || job.status === 'running') {
+                    urlInput.value = job.url || urlInput.value;
+                    resetLogs();
+                    appendLog(`恢復追蹤任務: ${job.url}`, 'info');
+                    renderNewLogs(job.logs || []);
+                    updateStatus(job);
+                    startPolling(savedId);
+                } else {
+                    localStorage.removeItem(STORAGE_KEY);
+                }
+            } catch {
+                localStorage.removeItem(STORAGE_KEY);
+            }
+        }
+
+        clipboardBtn.addEventListener('click', () => loadClipboard(false));
+        downloadBtn.addEventListener('click', startDownload);
+        document.getElementById('clearLogs').addEventListener('click', () => {
+            logConsole.innerHTML = '<div class="text-slate-600 italic">// 控制台已清空...</div>';
+            renderedLogCount = 0;
+        });
+        urlInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') startDownload();
+        });
+
+        loadClipboard(true);
+        resumeActiveJob();
+    </script>
+</body>
+</html>

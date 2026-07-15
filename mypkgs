@@ -1,0 +1,179 @@
+#!/bin/bash
+#
+# mypkgs.sh - A script to list all packages from various managers on macOS,
+#             and identify potentially unmanaged executables in the PATH.
+
+# Function to print a formatted header
+print_header() {
+    printf "\n%s\n" "=================================================="
+    printf " %s\n" "$1"
+    printf "%s\n" "=================================================="
+}
+
+# --- Known Executables Collection (for filtering) ---
+# This function collects names of ALL executables installed by known package managers AND system defaults.
+get_known_executables() {
+    (
+        # 1. Standard System Executables (very common on macOS)
+        # These are generally in fixed locations and should always be considered "managed".
+        if [[ -d "/bin" ]]; then find "/bin" -maxdepth 1 -type f -perm +111 2>/dev/null | xargs -n1 basename; fi
+        if [[ -d "/usr/bin" ]]; then find "/usr/bin" -maxdepth 1 -type f -perm +111 2>/dev/null | xargs -n1 basename; fi
+        if [[ -d "/sbin" ]]; then find "/sbin" -maxdepth 1 -type f -perm +111 2>/dev/null | xargs -n1 basename; fi
+        if [[ -d "/usr/sbin" ]]; then find "/usr/sbin" -maxdepth 1 -type f -perm +111 2>/dev/null | xargs -n1 basename; fi
+        
+        # 2. Homebrew executables (formulae and casks)
+        if command -v brew &> /dev/null; then
+            local brew_prefix=$(brew --prefix 2>/dev/null)
+
+            # Binaries directly in brew's main bin/sbin
+            find "$brew_prefix/bin" "$brew_prefix/sbin" -maxdepth 1 -type f -perm +111 2>/dev/null | xargs -n1 basename
+
+            # Binaries for formulae installed in opt/ (e.g., python, node)
+            find "$brew_prefix/opt" -maxdepth 3 -type f -perm +111 -path "*/bin/*" 2>/dev/null | xargs -n1 basename
+
+            # Homebrew can also symlink into /usr/local/bin, /usr/local/sbin.
+            # We explicitly list these as well if they are actual files in those locations.
+            if [[ -d "/usr/local/bin" ]]; then
+                find "/usr/local/bin" -maxdepth 1 -type f -perm +111 2>/dev/null | xargs -n1 basename
+            fi
+            if [[ -d "/usr/local/sbin" ]]; then
+                find "/usr/local/sbin" -maxdepth 1 -type f -perm +111 2>/dev/null | xargs -n1 basename
+            fi
+        fi
+
+        # 3. NPM Global executables (from .bin directory)
+        if command -v npm &> /dev/null; then
+            local npm_global_root=$(npm root -g 2>/dev/null)
+            if [[ -d "$npm_global_root/.bin" ]]; then
+                find "$npm_global_root/.bin" -maxdepth 1 -type f -perm +111 2>/dev/null | xargs -n1 basename
+                find "$npm_global_root/.bin" -maxdepth 1 -type l -perm +111 2>/dev/null | xargs -n1 basename # Also consider symlinks
+            fi
+        fi
+
+        # 4. Python (pip) executables
+        if command -v pip3 &> /dev/null; then
+            # Find executables installed by pip packages in common bin locations
+            # Check user's local bin (~/.local/bin)
+            if [[ -d "$HOME/.local/bin" ]]; then
+                find "$HOME/.local/bin" -maxdepth 1 -type f -perm +111 2>/dev/null | xargs -n1 basename
+            fi
+            # Check system-wide pip bin locations (e.g., /usr/local/bin or specific python env bin)
+            local python_user_bin_path=$(python3 -m site --user-base 2>/dev/null)
+            if [[ -n "$python_user_bin_path" && -d "$python_user_bin_path/bin" ]]; then
+                find "$python_user_bin_path/bin" -maxdepth 1 -type f -perm +111 2>/dev/null | xargs -n1 basename
+            fi
+            # Fallback/additional check using pip show -f for scripts listed
+            pip3 show -f $(pip3 list --format=freeze 2>/dev/null | sed 's/==.*//' | grep -v '^Package$') 2>/dev/null | \
+                grep -E '(bin/|Scripts/)' | \
+                awk '{print $NF}' | \
+                xargs -n1 basename 2>/dev/null
+        fi
+
+        # 5. Ruby Gems executables
+        if command -v gem &> /dev/null; then
+            local gem_exec_dir=$(gem environment gemdir 2>/dev/null)/bin
+            if [[ -d "$gem_exec_dir" ]]; then
+                find "$gem_exec_dir" -maxdepth 1 -type f -perm +111 2>/dev/null | xargs -n1 basename
+            fi
+            local ruby_user_bin="$HOME/.rbenv/shims" # Common for rbenv
+            if [[ -d "$ruby_user_bin" ]]; then
+                find "$ruby_user_bin" -maxdepth 1 -type f -perm +111 2>/dev/null | xargs -n1 basename
+            fi
+        fi
+        
+    ) | sort -u
+}
+
+# --- List Unmanaged Executables ---
+# This function finds executables in the PATH and filters out those
+# known to belong to a package manager or system defaults. (Bash 3.2 compatible)
+list_unmanaged_executables() {
+    # Create a temporary file to store the list of known executables.
+    local known_executables_file=$(mktemp)
+    get_known_executables > "$known_executables_file"
+
+    local IFS=':'
+    local found_unmanaged_executables=""
+
+    # Iterate through each directory in the user's PATH
+    for dir in ${PATH// /\ }; do
+        if [[ -d "$dir" ]]; then
+            # Loop through files in the directory and check executability portably
+            for exe_path in "$dir"/*;
+ do
+                # Check if it's a regular file and executable
+                if [[ -f "$exe_path" && -x "$exe_path" ]]; then 
+                    local base_name=$(basename "$exe_path")
+                    # Use grep to check if the executable is in our known executables file.
+                    # The -q flag makes it quiet, and -x matches the whole line.
+                    if ! grep -q -x "$base_name" "$known_executables_file"; then
+                        found_unmanaged_executables+="$base_name\n"
+                    fi
+                fi
+            done
+        fi
+    done
+
+    # Clean up the temporary file
+    rm "$known_executables_file"
+
+    # Print the sorted, unique list of unmanaged executables.
+    echo -e "$found_unmanaged_executables" | sort -u
+}
+
+
+# --- Homebrew ---
+if command -v brew &> /dev/null; then
+    print_header "Homebrew Formulae (Top-level)"
+    brew leaves 2>/dev/null
+
+    print_header "Homebrew Casks (GUI Apps)"
+    brew list --cask 2>/dev/null
+else
+    echo "[INFO] Homebrew not found, skipping."
+fi
+
+# --- Node.js (npm) ---
+if command -v npm &> /dev/null; then
+    print_header "NPM Global Packages (Top-level)"
+    npm list -g --depth=0 2>/dev/null
+else
+    echo "[INFO] NPM not found, skipping."
+fi
+
+# --- Python (pip) ---
+if command -v pip3 &> /dev/null; then
+    print_header "Python Packages (via pip3)"
+    if command -v pipdeptree &> /dev/null; then
+        printf "(Displaying as dependency tree via pipdeptree)\n"
+        pipdeptree 2>/dev/null
+    else
+        printf "(Flat list. For a dependency tree, run: pip3 install pipdeptree)\n"
+        pip3 list 2>/dev/null
+    fi
+else
+    echo "[INFO] pip3 not found, skipping."
+fi
+
+# --- Ruby (Gems) ---
+if command -v gem &> /dev/null; then
+    print_header "Ruby Gems (Local)"
+    gem list --local 2>/dev/null
+else
+    echo "[INFO] RubyGems not found, skipping."
+fi
+
+# --- MacPorts ---
+if command -v port &> /dev/null; then
+    print_header "MacPorts Packages"
+    port installed 2>/dev/null
+else
+    echo "[INFO] MacPorts not found, skipping."
+fi
+
+# --- Unmanaged Executables (Potentially Curl-installed) ---
+print_header "Potentially Unmanaged Executables (in PATH)"
+printf "(These are executables in your PATH not claimed by known package managers or system defaults)\n"
+list_unmanaged_executables
+
+printf "\n%s\n" "Scan complete."

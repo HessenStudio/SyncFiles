@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- 唯一标识符 -->
+	<key>Label</key>
+	<string>com.dnsguard.daemon</string>
+	
+	<!-- 程序路径 -->
+	<key>ProgramArguments</key>
+	<array>
+		<string>/Library/DNSGuard/dns_guard_core.sh</string>
+		<string>daemon</string>
+	</array>
+	
+	<!-- 以 root 身份运行（必需，以便修改系统 DNS） -->
+	<key>UserName</key>
+	<string>root</string>
+	
+	<!-- 标准输出和错误重定向 -->
+	<key>StandardOutPath</key>
+	<string>/var/log/dnsguard/daemon.log</string>
+	<key>StandardErrorPath</key>
+	<string>/var/log/dnsguard/daemon.err</string>
+	
+	<!-- 系统启动时自动启动 -->
+	<key>RunAtLoad</key>
+	<true/>
+	
+	<!-- 保持进程始终运行（如果意外退出则重启） -->
+	<key>KeepAlive</key>
+	<true/>
+	
+	<!-- 标准输入 -->
+	<key>StandardInPath</key>
+	<string>/dev/null</string>
+	
+	<!-- 进程组（用于管理） -->
+	<key>ProcessType</key>
+	<string>Background</string>
+	
+	<!-- 优先级（低优先级，不影响系统性能） -->
+	<key>Nice</key>
+	<integer>10</integer>
+	
+	<!-- 超时时间（秒） -->
+	<key>TimeOut</key>
+	<integer>300</integer>
+	
+	<!-- 如果进程崩溃，等待 10 秒后重启 -->
+	<key>ExitTimeOut</key>
+	<integer>10</integer>
+	
+	<!-- 环境变量 -->
+	<key>EnvironmentVariables</key>
+	<dict>
+		<key>PATH</key>
+		<string>/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+		<key>SHELL</key>
+		<string>/bin/bash</string>
+	</dict>
+	
+	<!-- 工作目录 -->
+	<key>WorkingDirectory</key>
+	<string>/Library/DNSGuard</string>
+
+</dict>
+</plist>

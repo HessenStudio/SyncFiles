@@ -1,0 +1,314 @@
+#!/bin/bash
+
+##############################################################################
+# DNS Guard - 文件清单和完整性检查
+##############################################################################
+
+cat <<'EOF'
+
+╔════════════════════════════════════════════════════════════╗
+║  DNS Guard for macOS - 文件清单                            ║
+║  生产级 DNS 防护系统                                       ║
+╚════════════════════════════════════════════════════════════╝
+
+📦 完整包含文件清单
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+【核心脚本】3 个 + 配置 1 个 = 4 个文件
+───────────────────────────────────────────
+
+1. dns_guard_core.sh (14 KB)
+   └─ 核心防护引擎
+      • 多层 DNS 检查（networksetup, scutil, resolv.conf）
+      • 黑名单检测（50+ ISP DNS）
+      • 自动修复机制（3 级递推）
+      • 日志和告警系统
+      • 后台守护进程支持
+
+2. dns_guard_install.sh (9.3 KB)
+   └─ 安装和管理工具
+      • 系统安装/卸载
+      • 守护进程启动/停止
+      • 权限管理
+      • LaunchDaemon 配置
+
+3. dns_guard_monitor.sh (9.0 KB)
+   └─ 监控和分析工具
+      • 实时监控（5 秒刷新）
+      • 日志统计分析
+      • 系统健康检查
+      • 告警汇总
+
+4. dns_guard_config.sh (6.3 KB)
+   └─ 可自定义配置文件
+      • DNS 列表（主+备）
+      • ISP 黑名单
+      • 检查参数
+      • 告警设置
+
+
+【系统配置】2 个 LaunchDaemon plist 文件
+────────────────────────────────────
+
+5. com.dnsguard.daemon.plist (1.7 KB)
+   └─ 主守护进程配置
+      • 以 root 身份运行
+      • 系统启动时自启
+      • 自动重启（崩溃恢复）
+      • 日志重定向
+
+6. com.dnsguard.logrotate.plist (904 B)
+   └─ 日志轮转配置
+      • 每天凌晨 2:00 执行
+      • 自动清理过期日志
+      • 防止磁盘爆满
+
+
+【部署工具】1 个快速脚本
+─────────────────────
+
+7. quick_deploy.sh (11 KB)
+   └─ 一键快速部署脚本（强烈推荐）
+      • 完全的前置检查
+      • 交互式安装向导
+      • 自动验证
+      • 详细的故障排除建议
+
+
+【文档和指南】3 个详细文档
+─────────────────────
+
+8. QUICK_START.md (6.7 KB)
+   └─ 快速启动指南
+      • 3 分钟快速安装
+      • 日常常用命令
+      • FAQ 常见问题
+      • 快速故障排除
+
+9. DNS_GUARD_README.md (11 KB)
+   └─ 完整参考文档
+      • 详细安装步骤
+      • 完整使用说明
+      • 高级配置
+      • 深度故障排除
+      • 性能指标
+
+10. PROJECT_SUMMARY.md (16 KB)
+    └─ 项目总结
+       • 架构设计详解
+       • 工作原理流程
+       • 文件结构说明
+       • 学习路径
+       • 完整命令参考
+
+
+总计：10 个文件，约 76 KB
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+
+🎯 使用指南
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+【第一步】- 准备
+────────────
+1. 下载所有 10 个文件
+2. 放到同一个目录：~/dns_guard_setup/
+3. 保证网络连接正常
+
+【第二步】- 快速安装（推荐，3 分钟）
+──────────────────────────
+chmod +x quick_deploy.sh
+./quick_deploy.sh
+
+脚本会自动完成：
+✓ 前置检查（macOS、sudo、权限等）
+✓ 文件验证（所有 10 个文件）
+✓ 安装系统（/Library/DNSGuard）
+✓ 配置守护进程
+✓ 启动服务
+✓ 验证安装
+
+【第三步】- 验证成功
+──────────────────
+sudo dns_guard status
+./dns_guard_monitor.sh health
+
+应该看到：
+✓ Daemon: Running
+✓ Command line tool installed
+✓ Log directory exists
+✓ System healthy
+
+
+【可选】- 手动安装
+──────────────────
+chmod +x dns_guard_*.sh
+sudo ./dns_guard_install.sh install
+sudo ./dns_guard_install.sh start
+sudo ./dns_guard_install.sh status
+
+
+📊 文件验证
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+运行以下命令检查所有文件是否完整：
+
+# 检查脚本文件
+for f in dns_guard_*.sh quick_deploy.sh; do
+  [ -f "$f" ] && echo "✓ $f" || echo "✗ $f (缺失)"
+done
+
+# 检查配置文件
+for f in com.dnsguard.*.plist; do
+  [ -f "$f" ] && echo "✓ $f" || echo "✗ $f (缺失)"
+done
+
+# 检查文档
+for f in *.md; do
+  [ -f "$f" ] && echo "✓ $f" || echo "✗ $f (缺失)"
+done
+
+# 检查完整性
+echo "文件总数:"
+ls -1 | wc -l
+
+
+🚀 快速命令参考
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+安装：
+  ./quick_deploy.sh              # 一键安装（推荐）
+  sudo ./dns_guard_install.sh install  # 手动安装
+
+管理：
+  sudo ./dns_guard_install.sh start    # 启动
+  sudo ./dns_guard_install.sh stop     # 停止
+  sudo ./dns_guard_install.sh restart  # 重启
+  sudo ./dns_guard_install.sh status   # 状态
+
+检查：
+  sudo dns_guard check           # 手动检查 DNS
+
+监控：
+  ./dns_guard_monitor.sh monitor # 实时监控
+  ./dns_guard_monitor.sh health  # 健康检查
+  ./dns_guard_monitor.sh analyze # 统计分析
+
+日志：
+  tail -f /var/log/dnsguard/dns_guard.log  # 实时日志
+  tail -f /var/log/dnsguard/dns_alerts.log # 告警日志
+
+卸载：
+  sudo ./dns_guard_install.sh uninstall
+
+
+📚 文档导航
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+快速上手？
+  → 阅读 QUICK_START.md（5 分钟）
+
+完整了解？
+  → 阅读 DNS_GUARD_README.md（15 分钟）
+
+想懂架构？
+  → 阅读 PROJECT_SUMMARY.md（20 分钟）
+
+遇到问题？
+  → 查看 QUICK_START.md 的 FAQ 部分
+  → 或阅读 DNS_GUARD_README.md 的故障排除部分
+
+
+⚠️  重要说明
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+• 需要 sudo 权限（某些 DNS 修复操作需要 root）
+• 需要 Clash TUN 模式正常运行
+• 自动监控 24/7，不需要手动干预
+• 日志会自动轮转（30 天保留）
+• 与 LaunchDaemon 集成，系统启动时自动启动
+
+
+✨ 特性
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+✅ 多层防护
+   • networksetup 级别检查
+   • scutil 系统级别检查
+   • /etc/resolv.conf 深层检查
+
+✅ 全自动修复
+   • 检测到异常立即修复
+   • 修复失败自动重试
+   • 支持多种修复策略
+
+✅ 完整日志
+   • 所有操作记录
+   • 告警日志
+   • JSON 事件日志
+   • 自动轮转保存
+
+✅ 实时监控
+   • 无需浏览器
+   • 命令行实时监控
+   • 实时健康检查
+   • 统计分析
+
+✅ 生产就绪
+   • LaunchDaemon 守护
+   • 权限管理完善
+   • 错误处理健全
+   • 完整的文档
+
+
+🎓 学习路径
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+新手用户 (15 分钟):
+  1. 快速安装：./quick_deploy.sh
+  2. 阅读：QUICK_START.md
+  3. 使用：./dns_guard_monitor.sh monitor
+  → 完成！DNS 现在受保护
+
+进阶用户 (1 小时):
+  4. 阅读：DNS_GUARD_README.md
+  5. 配置：编辑 dns_guard_config.sh
+  6. 监控：分析 /var/log/dnsguard/ 日志
+  → 完成！可自定义配置
+
+专家用户 (随意):
+  7. 深入：PROJECT_SUMMARY.md
+  8. 修改：编辑脚本源代码
+  9. 集成：集成到你的自动化系统
+  → 完成！可扩展定制
+
+
+📞 获取帮助
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+快速诊断：
+  sudo launchctl list | grep dnsguard
+  tail -20 /var/log/dnsguard/dns_guard.log
+  ./dns_guard_monitor.sh health
+
+快速修复：
+  sudo ./dns_guard_install.sh restart
+
+彻底重置：
+  sudo ./dns_guard_install.sh uninstall
+  ./quick_deploy.sh
+
+
+═══════════════════════════════════════════════════════════
+
+现在就开始吧！
+
+  cd ~/dns_guard_setup
+  chmod +x quick_deploy.sh
+  ./quick_deploy.sh
+
+一键安装，自动保护你的 DNS！
+
+═══════════════════════════════════════════════════════════
+
+EOF

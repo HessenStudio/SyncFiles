@@ -48,3 +48,42 @@ Purpose: quick, repo-specific guidance for Copilot CLI sessions working in this 
 ---
 
 If a Copilot session needs to modify behavior across files, prefer small, surgical edits and run local scripts to validate (e.g., run the modified script and verify stdout binary output).
+
+---
+
+## MCP server examples (Playwright, Node, Python GPU)
+
+This repo contains several subprojects that benefit from short-lived developer servers for testing or automation. Example helper scripts were added under .github/mcp/ to make launching these environments easy for local development or CI.
+
+Files added:
+- .github/mcp/playwright_server.sh — installs deps and starts the TypeWords dev/static server (Playwright-friendly).
+- .github/mcp/node_dev_server.sh — starts a Node dev server for TypeWords or chart-generator.
+- .github/mcp/python_gpu_server.sh — creates/uses a venv and starts the realesrgan-ai Python server (example).
+
+Basic usage (local):
+- chmod +x .github/mcp/*.sh
+- Run the appropriate script from repo root, e.g.:
+  - .github/mcp/playwright_server.sh
+  - .github/mcp/node_dev_server.sh
+  - .github/mcp/python_gpu_server.sh
+
+Playwright (TypeWords) configuration notes:
+- Install Playwright browsers: npx playwright install --with-deps
+- Example test runner: npx playwright test or use npx playwright codegen for quick recordings.
+- The helper script will try to run the project's dev script (npm run dev) or fall back to a static server.
+
+Node dev server notes (TypeWords / chart-generator):
+- The script installs dependencies and runs npm run dev or npm start if available.
+- For chart-generator (Flask), use its Python entrypoint instead (see chart-generator/app.py). The node helper prefers TypeWords when both exist.
+
+Python GPU server (realesrgan-ai):
+- The helper creates a .venv, installs requirements.txt, and runs app.py or server.py if present.
+- For GPU/Metal support on macOS (Apple Silicon), ensure the project-specific installation steps from realesrgan-ai README are followed (e.g., build wheels, install metal-accelerated packages).
+
+CI / MCP server integration ideas:
+- Use the helper scripts as entrypoints in CI jobs or MCP server definitions. Keep them minimal so sessions can start reliably in ephemeral runners.
+- If a persistent MCP server is needed (e.g., for Playwright tests), wrap the script in a managed container image and expose the port(s) required by the test harness.
+
+---
+
+Would you like the commit message or helper scripts adjusted (e.g., switch to docker-compose, add Playwright tests, or wire these into CI)?

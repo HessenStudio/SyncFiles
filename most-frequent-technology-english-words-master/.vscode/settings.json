@@ -1,0 +1,8 @@
+{
+    "workbench.colorCustomizations": {
+        "editor.selectionBackground": "#FFB3C7",
+        "activityBar.background": "#59034C",
+        "titleBar.activeBackground": "#7C046B",
+        "titleBar.activeForeground": "#FFFAFE"
+    }
+}

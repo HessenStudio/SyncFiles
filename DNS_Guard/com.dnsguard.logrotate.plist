@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>Label</key>
+	<string>com.dnsguard.logrotate</string>
+	
+	<key>ProgramArguments</key>
+	<array>
+		<string>/Library/DNSGuard/dns_guard_core.sh</string>
+		<string>rotate-logs</string>
+	</array>
+	
+	<key>UserName</key>
+	<string>root</string>
+	
+	<key>StandardOutPath</key>
+	<string>/var/log/dnsguard/logrotate.log</string>
+	<key>StandardErrorPath</key>
+	<string>/var/log/dnsguard/logrotate.err</string>
+	
+	<!-- 每天凌晨 2:00 执行 -->
+	<key>StartCalendarInterval</key>
+	<dict>
+		<key>Hour</key>
+		<integer>2</integer>
+		<key>Minute</key>
+		<integer>0</integer>
+	</dict>
+	
+	<key>RunAtLoad</key>
+	<true/>
+	
+	<key>StandardInPath</key>
+	<string>/dev/null</string>
+	
+	<key>ProcessType</key>
+	<string>Background</string>
+
+</dict>
+</plist>
