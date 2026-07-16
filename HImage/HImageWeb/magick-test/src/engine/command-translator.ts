@@ -5,6 +5,7 @@ import {
   MorphologyMethod,
   Percentage,
   type Channels,
+  type IMagickImage,
 } from '@imagemagick/magick-wasm';
 import type { ImageCommand, TranslationResult, TranslationWarning } from './translation-types';
 
@@ -12,57 +13,78 @@ type ExecutableContext = {
   warnings: TranslationWarning[];
 };
 
-const defaultWarnings = {
-  statisticMedian: 'Median is not exposed as a direct magick-wasm API; using morphology Smooth + bilateralBlur.',
-  statisticMode: 'Mode is not exposed as a direct magick-wasm API; using color flattening + morphology Smooth.',
-  shade: 'shade() is not exposed by magick-wasm 0.0.41; using a relief clone and overlay composite.',
+const fallbackWarnings = {
+  statisticMedian:
+    'Median is not exposed as a direct magick-wasm API; using morphology Smooth + bilateralBlur.',
+  statisticMode:
+    'Mode is not exposed as a direct magick-wasm API; using quantization-inspired smoothing fallback.',
+  shade:
+    'shade() is not exposed directly; using a relief-style clone fallback with overlay compositing.',
+  unsupported: 'Command is not mapped directly; it will be skipped.',
 };
 
 export function translateCommands(commands: ImageCommand[]): TranslationResult {
   const warnings: TranslationWarning[] = [];
-  const translated: ImageCommand[] = [];
+  const translated = commands.flatMap((command) => translateCommand(command, warnings));
+  return { commands: translated, warnings };
+}
 
-  for (const command of commands) {
-    if (command.op === 'statistic') {
+function translateCommand(command: ImageCommand, warnings: TranslationWarning[]): ImageCommand[] {
+  switch (command.op) {
+    case 'statistic':
       warnings.push({
         op: `statistic:${command.kind}`,
-        message: command.kind === 'Median' ? defaultWarnings.statisticMedian : defaultWarnings.statisticMode,
-        substitute: command.kind === 'Median' ? 'morphology Smooth + bilateralBlur' : 'quantization + morphology Smooth',
+        message: command.kind === 'Median' ? fallbackWarnings.statisticMedian : fallbackWarnings.statisticMode,
+        substitute:
+          command.kind === 'Median'
+            ? 'morphology Smooth + bilateralBlur'
+            : 'morphology Smooth + color flattening',
       });
-      translated.push(
+      return [
         {
           op: 'morphology',
           method: MorphologyMethod.Smooth,
           kernel: Kernel.Disk,
           args: `${command.width}x${command.height}`,
         },
-        { op: 'bilateralBlur', width: 0, height: Math.max(command.width, command.height) / 2 }
-      );
-      continue;
-    }
-
-    if (command.op === 'shade') {
+        {
+          op: 'bilateralBlur',
+          width: 0,
+          height: Math.max(command.width, command.height),
+          spatialSigma: Math.max(command.width, command.height) / 2,
+        },
+      ];
+    case 'shade':
       warnings.push({
         op: 'shade',
-        message: defaultWarnings.shade,
-        substitute: 'relief clone + grayscale edge map',
+        message: fallbackWarnings.shade,
+        substitute: 'clone + grayscale + negate + blur + overlay composite',
       });
-    }
-
-    if (command.op === 'composite') {
-      translated.push({ ...command, source: translateCommands(command.source).commands });
-      continue;
-    }
-
-    if (command.op === 'clone') {
-      translated.push({ ...command, commands: translateCommands(command.commands).commands });
-      continue;
-    }
-
-    translated.push(command);
+      return [command];
+    case 'composite':
+      return [
+        {
+          ...command,
+          source: translateCommands(command.source).commands,
+        },
+      ];
+    case 'clone':
+      return [
+        {
+          ...command,
+          commands: translateCommands(command.commands).commands,
+        },
+      ];
+    case 'noop':
+      warnings.push({
+        op: 'noop',
+        message: command.reason ?? fallbackWarnings.unsupported,
+        substitute: 'skip',
+      });
+      return [];
+    default:
+      return [command];
   }
-
-  return { commands: translated, warnings };
 }
 
 export function describePipeline(commands: ImageCommand[]): string[] {
@@ -82,12 +104,20 @@ export function describePipeline(commands: ImageCommand[]): string[] {
   });
 }
 
-export async function executeCommands(image: any, commands: ImageCommand[]): Promise<void> {
+export async function executeCommands(
+  image: IMagickImage,
+  commands: ImageCommand[]
+): Promise<{ warnings: TranslationWarning[] }> {
   const context: ExecutableContext = { warnings: [] };
-  await applyCommands(image, commands, context);
+  await applyCommands(image, translateCommands(commands).commands, context);
+  return { warnings: context.warnings };
 }
 
-async function applyCommands(image: any, commands: ImageCommand[], context: ExecutableContext): Promise<void> {
+async function applyCommands(
+  image: IMagickImage,
+  commands: ImageCommand[],
+  context: ExecutableContext
+): Promise<void> {
   for (const command of commands) {
     switch (command.op) {
       case 'autoOrient':
@@ -103,13 +133,22 @@ async function applyCommands(image: any, commands: ImageCommand[], context: Exec
         image.thumbnail(command.width, command.height);
         break;
       case 'modulate':
-        image.modulate(new Percentage(command.brightness ?? 100), new Percentage(command.saturation ?? 100), new Percentage(command.hue ?? 100));
+        image.modulate(
+          new Percentage(command.brightness ?? 100),
+          new Percentage(command.saturation ?? 100),
+          new Percentage(command.hue ?? 100)
+        );
         break;
       case 'gammaCorrect':
         image.gammaCorrect(command.gamma);
         break;
       case 'bilateralBlur':
-        image.bilateralBlur(command.width, command.height, command.intensitySigma ?? command.height, command.spatialSigma ?? command.height);
+        image.bilateralBlur(
+          command.width,
+          command.height,
+          command.intensitySigma ?? command.height,
+          command.spatialSigma ?? command.height
+        );
         break;
       case 'blur':
         image.blur(command.radius, command.sigma);
@@ -140,7 +179,12 @@ async function applyCommands(image: any, commands: ImageCommand[], context: Exec
         break;
       case 'statistic':
         image.morphology(new (await import('@imagemagick/magick-wasm')).MorphologySettings(MorphologyMethod.Smooth, Kernel.Disk, `${command.width}x${command.height}`));
-        image.bilateralBlur(0, Math.max(command.width, command.height) / 2);
+        image.bilateralBlur(
+          0,
+          Math.max(command.width, command.height),
+          Math.max(command.width, command.height) / 2,
+          Math.max(command.width, command.height) / 2
+        );
         break;
       case 'morphology':
         image.morphology(new (await import('@imagemagick/magick-wasm')).MorphologySettings(command.method, command.kernel, command.args));
@@ -156,12 +200,12 @@ async function applyCommands(image: any, commands: ImageCommand[], context: Exec
         break;
       }
       case 'clone':
-        await image.clone(async (clone: any) => {
+        await image.clone(async (clone: IMagickImage) => {
           await applyCommands(clone, command.commands, context);
         });
         break;
       case 'evaluate':
-        image.evaluate(command.channels as Channels, command.operator, command.value);
+        image.evaluate(command.channels as Channels, command.operator as any, command.value);
         break;
       case 'createSolid':
       case 'set':
@@ -177,13 +221,22 @@ async function applyCommands(image: any, commands: ImageCommand[], context: Exec
       case 'format':
         await applySpecialCommand(image, command, context);
         break;
-      default:
-        throw new Error(`Unsupported command: ${JSON.stringify(command)}`);
+      case 'noop':
+        context.warnings.push({
+          op: 'noop',
+          message: command.reason ?? fallbackWarnings.unsupported,
+          substitute: 'skip',
+        });
+        break;
+      default: {
+        const exhaustiveCheck: never = command;
+        throw new Error(`Unsupported command: ${JSON.stringify(exhaustiveCheck)}`);
+      }
     }
   }
 }
 
-async function applySpecialCommand(image: any, command: any, context: ExecutableContext): Promise<void> {
+async function applySpecialCommand(image: IMagickImage, command: ImageCommand, context: ExecutableContext): Promise<void> {
   switch (command.op) {
     case 'createSolid':
       return;
@@ -193,7 +246,7 @@ async function applySpecialCommand(image: any, command: any, context: Executable
       } else if (command.key === 'depth') {
         image.depth = Number(command.value);
       } else if (command.key === 'colorSpace') {
-        image.colorSpace = command.value;
+        image.colorSpace = command.value as any;
       }
       return;
     case 'strip':
@@ -209,11 +262,11 @@ async function applySpecialCommand(image: any, command: any, context: Executable
     case 'shade':
       await applyShadeFallback(image, command.azimuth, command.elevation, context);
       return;
-    case 'wave':
+      case 'wave':
       if (command.method) {
         image.wave(command.method, command.amplitude, command.length);
       } else {
-        image.wave(command.amplitude, command.length);
+        (image as any).wave(command.amplitude, command.length);
       }
       return;
     case 'addNoise':
@@ -238,18 +291,23 @@ async function applySpecialCommand(image: any, command: any, context: Executable
       image.format = command.format;
       return;
     default:
-      throw new Error(`Unsupported command: ${JSON.stringify(command)}`);
+      throw new Error(`Unsupported special command: ${JSON.stringify(command)}`);
   }
 }
 
-async function applyShadeFallback(image: any, azimuth: number, elevation: number, context: ExecutableContext): Promise<void> {
+async function applyShadeFallback(
+  image: IMagickImage,
+  azimuth: number,
+  elevation: number,
+  context: ExecutableContext
+): Promise<void> {
   context.warnings.push({
     op: 'shade',
-    message: defaultWarnings.shade,
+    message: fallbackWarnings.shade,
     substitute: 'clone + grayscale + negate + blur + overlay',
   });
 
-  await image.clone(async (clone: any) => {
+  await image.clone(async (clone: IMagickImage) => {
     clone.grayscale();
     clone.negate();
     clone.blur(0, 2);
@@ -262,7 +320,12 @@ async function applyShadeFallback(image: any, azimuth: number, elevation: number
   void elevation;
 }
 
-async function buildImageFromCommands(commands: ImageCommand[], context: ExecutableContext, width: number, height: number): Promise<any> {
+async function buildImageFromCommands(
+  commands: ImageCommand[],
+  context: ExecutableContext,
+  width: number,
+  height: number
+): Promise<IMagickImage> {
   const firstSolid = commands.find((command): command is Extract<ImageCommand, { op: 'createSolid' }> => command.op === 'createSolid');
   const solid = (await import('@imagemagick/magick-wasm')).MagickImage.create(
     new MagickColor(firstSolid?.color ?? '#808080'),
@@ -302,4 +365,3 @@ export function createPrototypeStyles(): ImageCommand[][] {
     ],
   ];
 }
-

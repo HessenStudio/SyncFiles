@@ -13,8 +13,22 @@ import type {
 export type StageName = 'preprocess' | 'style' | 'postprocess';
 
 export type StatisticKind = 'Median' | 'Mode';
-
 export type ShadeMode = 'relief' | 'emboss';
+
+export type StyleParamType = 'number' | 'boolean' | 'string' | 'enum';
+
+export interface StyleParamDefinition {
+  type: StyleParamType;
+  label: string;
+  default: number | boolean | string;
+  min?: number;
+  max?: number;
+  step?: number;
+  options?: readonly string[];
+}
+
+export type StyleParamValues = Record<string, number | boolean | string>;
+export type StyleParamDefinitions = Record<string, StyleParamDefinition>;
 
 export type ImageCommand =
   | { op: 'autoOrient' }
@@ -49,7 +63,8 @@ export type ImageCommand =
   | { op: 'connectedComponents'; connectivity: number }
   | { op: 'flatten' }
   | { op: 'vignette'; radius: number; sigma: number; x: number; y: number }
-  | { op: 'format'; format: MagickFormat };
+  | { op: 'format'; format: MagickFormat }
+  | { op: 'noop'; reason?: string };
 
 export interface TranslationWarning {
   op: string;
@@ -67,4 +82,20 @@ export interface StyleDefinition {
   label: string;
   stage: StageName;
   pipeline: ImageCommand[];
+  params?: StyleParamDefinitions;
+}
+
+export interface ResolvedStyleDefinition extends StyleDefinition {
+  params: StyleParamDefinitions;
+}
+
+export interface PipelineStep {
+  stage: StageName;
+  commands: ImageCommand[];
+}
+
+export interface PipelineProgress {
+  stage: StageName;
+  progress: number;
+  message?: string;
 }

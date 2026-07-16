@@ -6,6 +6,10 @@ export const stylePresets: StyleDefinition[] = [
     id: 'oil:classical',
     label: 'Classic Oil',
     stage: 'style',
+    params: {
+      brushStrength: { type: 'number', label: 'Brush Strength', default: 3, min: 1, max: 10, step: 0.5 },
+      detailPreserve: { type: 'number', label: 'Detail Preserve', default: 0.8, min: 0, max: 1, step: 0.05 },
+    },
     pipeline: [
       { op: 'autoOrient' },
       { op: 'modulate', brightness: 110, saturation: 115, hue: 100 },
@@ -17,7 +21,15 @@ export const stylePresets: StyleDefinition[] = [
         op: 'composite',
         compose: CompositeOperator.Multiply,
         source: [
-          { op: 'clone', commands: [{ op: 'grayscale' }, { op: 'negate' }, { op: 'blur', radius: 0, sigma: 2 }, { op: 'shade', azimuth: 135, elevation: 45 }] },
+          {
+            op: 'clone',
+            commands: [
+              { op: 'grayscale' },
+              { op: 'negate' },
+              { op: 'blur', radius: 0, sigma: 2 },
+              { op: 'shade', azimuth: 135, elevation: 45 },
+            ],
+          },
         ],
       },
       { op: 'sigmoidalContrast', contrast: 6, midpoint: 55 },
@@ -28,6 +40,9 @@ export const stylePresets: StyleDefinition[] = [
     id: 'cartoon:anime',
     label: 'Anime Cartoon',
     stage: 'style',
+    params: {
+      edgeStrength: { type: 'number', label: 'Edge Strength', default: 1, min: 0, max: 3, step: 0.25 },
+    },
     pipeline: [
       { op: 'autoOrient' },
       { op: 'statistic', kind: 'Median', width: 3, height: 3 },
@@ -41,6 +56,9 @@ export const stylePresets: StyleDefinition[] = [
     id: 'popart:warhol',
     label: 'Warhol Pop',
     stage: 'style',
+    params: {
+      paletteShift: { type: 'number', label: 'Palette Shift', default: 0.8, min: 0, max: 2, step: 0.1 },
+    },
     pipeline: [
       { op: 'autoOrient' },
       { op: 'modulate', brightness: 100, saturation: 200, hue: 80 },
