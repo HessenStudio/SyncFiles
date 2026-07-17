@@ -25,4 +25,3 @@ describe('params resolver', () => {
     expect(validateStyleParams(style, { brushStrength: 2 }).valid).toBe(true);
   });
 });
-

@@ -1,0 +1,2 @@
+import { useSyncExternalStore } from 'react';
+export function create<T>(factory: (set: (next: Partial<T>) => void, get: () => T) => T) { let state: T; const listeners = new Set<() => void>(); const set = (next: Partial<T>) => { state = { ...state, ...next }; listeners.forEach(listener => listener()); }; state = factory(set, () => state); return <S>(selector: (value: T) => S) => useSyncExternalStore(listener => { listeners.add(listener); return () => listeners.delete(listener); }, () => selector(state)); }

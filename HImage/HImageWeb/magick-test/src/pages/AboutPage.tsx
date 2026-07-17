@@ -1,0 +1,1 @@
+export function AboutPage() { return <article className="prose"><p className="eyebrow">關於 HImage</p><h1>一座在瀏覽器裡的畫室。</h1><p>HImage 以 ImageMagick WebAssembly 驅動，所有圖片處理都在你的裝置上完成。上傳的影像不會被送往伺服器。</p><p>從古典油畫到圖像化實驗，每個風格都保留了可調整的個性，讓你用自己的節奏重新觀看照片。</p></article>; }
