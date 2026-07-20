@@ -16,8 +16,9 @@ import { styleCategories, type StyleCategoryId } from './categories';
 import { vinWcStyles } from './vin-wc';
 import { vintageStyles } from './vintage';
 import { watercolorStyles } from './watercolor';
+import { loadExampleManifest } from '../utils/example-manifest';
 
-export const styleRegistry: StyleDefinition[] = [
+export let styleRegistry: StyleDefinition[] = [
   ...oilStyles,
   ...watercolorStyles,
   ...sketchStyles,
@@ -38,7 +39,22 @@ export const styleRegistry: StyleDefinition[] = [
 
 export { styleCategories } from './categories';
 
-const byId = new Map(styleRegistry.map((style) => [style.id, style]));
+let byId = new Map(styleRegistry.map((style) => [style.id, style]));
+
+function rebuildIndex() {
+  byId = new Map(styleRegistry.map((style) => [style.id, style]));
+}
+
+/** Attach preview URLs from the examples manifest. Safe to call when manifest is missing. */
+export async function enrichStylesWithPreview() {
+  const manifest = await loadExampleManifest();
+  if (Object.keys(manifest).length === 0) return;
+  styleRegistry = styleRegistry.map((style) => ({
+    ...style,
+    previewUrl: manifest[style.id]?.url ?? style.previewUrl,
+  }));
+  rebuildIndex();
+}
 
 export function getStyleById(id: string): StyleDefinition | undefined {
   return byId.get(id);

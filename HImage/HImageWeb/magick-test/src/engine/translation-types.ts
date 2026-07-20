@@ -83,6 +83,8 @@ export interface StyleDefinition {
   stage: StageName;
   pipeline: ImageCommand[];
   params?: StyleParamDefinitions;
+  /** Optional UI preview image URL (from examples manifest). */
+  previewUrl?: string;
 }
 
 export interface ResolvedStyleDefinition extends StyleDefinition {

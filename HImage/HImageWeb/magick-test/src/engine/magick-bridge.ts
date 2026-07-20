@@ -22,17 +22,29 @@ import {
 
 let initialized = false;
 
+export type InitMagickOptions = {
+  /** Preloaded WASM bytes (Node scripts / tests). */
+  wasmBytes?: Uint8Array;
+  /** Override WASM URL (browser default: `/magick.wasm`). */
+  wasmUrl?: string;
+};
+
 /**
  * Initialize magick-wasm with the WASM binary.
  * Must be called once before any image processing.
  */
-export async function initMagickEngine(): Promise<void> {
+export async function initMagickEngine(options: InitMagickOptions = {}): Promise<void> {
   if (initialized) return;
 
-  // WASM file is served from the public directory
-  const wasmUrl = '/magick.wasm';
-  const response = await fetch(wasmUrl);
-  const wasmBytes = new Uint8Array(await response.arrayBuffer());
+  let wasmBytes = options.wasmBytes;
+  if (!wasmBytes) {
+    const wasmUrl = options.wasmUrl ?? '/magick.wasm';
+    const response = await fetch(wasmUrl);
+    if (!response.ok) {
+      throw new Error(`Failed to load magick.wasm from ${wasmUrl}`);
+    }
+    wasmBytes = new Uint8Array(await response.arrayBuffer());
+  }
 
   await initializeImageMagick(wasmBytes);
   initialized = true;
@@ -44,20 +56,26 @@ export async function initMagickEngine(): Promise<void> {
 }
 
 /**
- * Read an image from a File or Blob into a MagickImage.
+ * Run work against an image loaded from raw bytes.
+ * The MagickImage is only valid inside `fn` (magick-wasm disposes it afterwards).
  */
-export function readImageFromBlob(blob: Blob): Promise<IMagickImage> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => {
-      const array = new Uint8Array(reader.result as ArrayBuffer);
-      ImageMagick.read(array, (image) => {
-        resolve(image);
-      });
-    };
-    reader.onerror = reject;
-    reader.readAsArrayBuffer(blob);
-  });
+export async function withImageFromBytes<T>(
+  bytes: Uint8Array,
+  fn: (image: IMagickImage) => Promise<T> | T,
+): Promise<T> {
+  return ImageMagick.read(bytes, async (image) => fn(image));
+}
+
+/**
+ * Run work against an image loaded from a File or Blob.
+ * The MagickImage is only valid inside `fn` (magick-wasm disposes it afterwards).
+ */
+export async function withImageFromBlob<T>(
+  blob: Blob,
+  fn: (image: IMagickImage) => Promise<T> | T,
+): Promise<T> {
+  const buffer = await blob.arrayBuffer();
+  return withImageFromBytes(new Uint8Array(buffer), fn);
 }
 
 /**
@@ -145,25 +163,14 @@ export {
 };
 
 /**
- * Get image dimensions from a Blob without fully loading it.
+ * Get image dimensions from a Blob without keeping the MagickImage alive.
  */
-export function getImageInfoFromBlob(blob: Blob): Promise<{ width: number; height: number; format: string }> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => {
-      const array = new Uint8Array(reader.result as ArrayBuffer);
-      ImageMagick.read(array, (image) => {
-          const info = {
-            width: image.width,
-            height: image.height,
-            format: image.format,
-          };
-        // Immediately dispose since we only needed info
-        image.dispose();
-        resolve(info);
-      });
-    };
-    reader.onerror = reject;
-    reader.readAsArrayBuffer(blob);
-  });
+export async function getImageInfoFromBlob(
+  blob: Blob,
+): Promise<{ width: number; height: number; format: string }> {
+  return withImageFromBlob(blob, (image) => ({
+    width: image.width,
+    height: image.height,
+    format: image.format,
+  }));
 }

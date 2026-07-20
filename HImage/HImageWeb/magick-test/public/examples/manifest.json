@@ -1,0 +1,746 @@
+[
+  {
+    "id": "oil:classical",
+    "url": "/examples/oil-classical.webp",
+    "source": "example.jpg",
+    "label": "Classic Oil"
+  },
+  {
+    "id": "oil:impasto",
+    "url": "/examples/oil-impasto.webp",
+    "source": "example.jpg",
+    "label": "Impasto Oil"
+  },
+  {
+    "id": "oil:plein-air",
+    "url": "/examples/oil-plein-air.webp",
+    "source": "example.jpg",
+    "label": "Plein Air Oil"
+  },
+  {
+    "id": "oil:renaissance",
+    "url": "/examples/oil-renaissance.webp",
+    "source": "example.jpg",
+    "label": "Renaissance Oil"
+  },
+  {
+    "id": "oil:baroque",
+    "url": "/examples/oil-baroque.webp",
+    "source": "example.jpg",
+    "label": "Baroque Oil"
+  },
+  {
+    "id": "oil:studio",
+    "url": "/examples/oil-studio.webp",
+    "source": "example.jpg",
+    "label": "Studio Oil"
+  },
+  {
+    "id": "oil:canvas",
+    "url": "/examples/oil-canvas.webp",
+    "source": "example.jpg",
+    "label": "Canvas Oil"
+  },
+  {
+    "id": "watercolor:soft",
+    "url": "/examples/watercolor-soft.webp",
+    "source": "example.jpg",
+    "label": "Soft Watercolor"
+  },
+  {
+    "id": "watercolor:wet-on-wet",
+    "url": "/examples/watercolor-wet-on-wet.webp",
+    "source": "example.jpg",
+    "label": "Wet on Wet"
+  },
+  {
+    "id": "watercolor:dry-brush",
+    "url": "/examples/watercolor-dry-brush.webp",
+    "source": "example.jpg",
+    "label": "Dry Brush Watercolor"
+  },
+  {
+    "id": "watercolor:wash",
+    "url": "/examples/watercolor-wash.webp",
+    "source": "example.jpg",
+    "label": "Paper Wash"
+  },
+  {
+    "id": "sketch:pencil",
+    "url": "/examples/sketch-pencil.webp",
+    "source": "example.jpg",
+    "label": "Pencil Sketch"
+  },
+  {
+    "id": "sketch:graphite",
+    "url": "/examples/sketch-graphite.webp",
+    "source": "example.jpg",
+    "label": "Graphite Sketch"
+  },
+  {
+    "id": "sketch:line-art",
+    "url": "/examples/sketch-line-art.webp",
+    "source": "example.jpg",
+    "label": "Line Art Sketch"
+  },
+  {
+    "id": "charcoal:soft",
+    "url": "/examples/charcoal-soft.webp",
+    "source": "example.jpg",
+    "label": "Soft Charcoal"
+  },
+  {
+    "id": "charcoal:smudged",
+    "url": "/examples/charcoal-smudged.webp",
+    "source": "example.jpg",
+    "label": "Smudged Charcoal"
+  },
+  {
+    "id": "charcoal:portrait",
+    "url": "/examples/charcoal-portrait.webp",
+    "source": "example.jpg",
+    "label": "Portrait Charcoal"
+  },
+  {
+    "id": "ballpoint:notebook",
+    "url": "/examples/ballpoint-notebook.webp",
+    "source": "example.jpg",
+    "label": "Ballpoint Notebook"
+  },
+  {
+    "id": "ballpoint:blue",
+    "url": "/examples/ballpoint-blue.webp",
+    "source": "example.jpg",
+    "label": "Blue Ballpoint"
+  },
+  {
+    "id": "ballpoint:fine",
+    "url": "/examples/ballpoint-fine.webp",
+    "source": "example.jpg",
+    "label": "Fine Ballpoint"
+  },
+  {
+    "id": "vin-wc:standard",
+    "url": "/examples/vin-wc-standard.webp",
+    "source": "example.jpg",
+    "label": "Vintage Watercolor"
+  },
+  {
+    "id": "vin-wc:decay",
+    "url": "/examples/vin-wc-decay.webp",
+    "source": "example.jpg",
+    "label": "Vintage Decay"
+  },
+  {
+    "id": "vin-wc:heavy",
+    "url": "/examples/vin-wc-heavy.webp",
+    "source": "example.jpg",
+    "label": "Vintage Heavy"
+  },
+  {
+    "id": "vin-wc:vibrant",
+    "url": "/examples/vin-wc-vibrant.webp",
+    "source": "example.jpg",
+    "label": "Vintage Vibrant"
+  },
+  {
+    "id": "vin-wc:antique",
+    "url": "/examples/vin-wc-antique.webp",
+    "source": "example.jpg",
+    "label": "Vintage Antique"
+  },
+  {
+    "id": "handpaint:brush",
+    "url": "/examples/handpaint-brush.webp",
+    "source": "example.jpg",
+    "label": "Brush Paint"
+  },
+  {
+    "id": "handpaint:gouache",
+    "url": "/examples/handpaint-gouache.webp",
+    "source": "example.jpg",
+    "label": "Gouache"
+  },
+  {
+    "id": "handpaint:acrylic",
+    "url": "/examples/handpaint-acrylic.webp",
+    "source": "example.jpg",
+    "label": "Acrylic"
+  },
+  {
+    "id": "handpaint:poster-paint",
+    "url": "/examples/handpaint-poster-paint.webp",
+    "source": "example.jpg",
+    "label": "Poster Paint"
+  },
+  {
+    "id": "marker:sketch",
+    "url": "/examples/marker-sketch.webp",
+    "source": "example.jpg",
+    "label": "Marker Sketch"
+  },
+  {
+    "id": "cartoon:anime",
+    "url": "/examples/cartoon-anime.webp",
+    "source": "example.jpg",
+    "label": "Anime Cartoon"
+  },
+  {
+    "id": "cartoon:comic",
+    "url": "/examples/cartoon-comic.webp",
+    "source": "example.jpg",
+    "label": "Comic Ink"
+  },
+  {
+    "id": "cartoon:cell",
+    "url": "/examples/cartoon-cell.webp",
+    "source": "example.jpg",
+    "label": "Cell Shading"
+  },
+  {
+    "id": "cartoon:manga",
+    "url": "/examples/cartoon-manga.webp",
+    "source": "example.jpg",
+    "label": "Manga Tone"
+  },
+  {
+    "id": "cartoon:storybook",
+    "url": "/examples/cartoon-storybook.webp",
+    "source": "example.jpg",
+    "label": "Storybook"
+  },
+  {
+    "id": "cartoon:vector",
+    "url": "/examples/cartoon-vector.webp",
+    "source": "example.jpg",
+    "label": "Vector Toon"
+  },
+  {
+    "id": "cartoon:retro",
+    "url": "/examples/cartoon-retro.webp",
+    "source": "example.jpg",
+    "label": "Retro Cartoon"
+  },
+  {
+    "id": "cartoon:pop",
+    "url": "/examples/cartoon-pop.webp",
+    "source": "example.jpg",
+    "label": "Pop Cartoon"
+  },
+  {
+    "id": "illust:storybook",
+    "url": "/examples/illust-storybook.webp",
+    "source": "example.jpg",
+    "label": "Storybook Illustration"
+  },
+  {
+    "id": "illust:watercolor",
+    "url": "/examples/illust-watercolor.webp",
+    "source": "example.jpg",
+    "label": "Illustration Watercolor"
+  },
+  {
+    "id": "illust:poster",
+    "url": "/examples/illust-poster.webp",
+    "source": "example.jpg",
+    "label": "Poster Illustration"
+  },
+  {
+    "id": "popart:warhol",
+    "url": "/examples/popart-warhol.webp",
+    "source": "example.jpg",
+    "label": "Warhol Pop"
+  },
+  {
+    "id": "popart:neon",
+    "url": "/examples/popart-neon.webp",
+    "source": "example.jpg",
+    "label": "Neon Pop"
+  },
+  {
+    "id": "popart:primary",
+    "url": "/examples/popart-primary.webp",
+    "source": "example.jpg",
+    "label": "Primary Pop"
+  },
+  {
+    "id": "popart:duo",
+    "url": "/examples/popart-duo.webp",
+    "source": "example.jpg",
+    "label": "Duo Pop"
+  },
+  {
+    "id": "popart:halftone",
+    "url": "/examples/popart-halftone.webp",
+    "source": "example.jpg",
+    "label": "Halftone Pop"
+  },
+  {
+    "id": "popart:poster",
+    "url": "/examples/popart-poster.webp",
+    "source": "example.jpg",
+    "label": "Poster Pop"
+  },
+  {
+    "id": "popart:comic",
+    "url": "/examples/popart-comic.webp",
+    "source": "example.jpg",
+    "label": "Comic Pop"
+  },
+  {
+    "id": "popart:acid",
+    "url": "/examples/popart-acid.webp",
+    "source": "example.jpg",
+    "label": "Acid Pop"
+  },
+  {
+    "id": "popart:soft",
+    "url": "/examples/popart-soft.webp",
+    "source": "example.jpg",
+    "label": "Soft Pop"
+  },
+  {
+    "id": "popart:flat",
+    "url": "/examples/popart-flat.webp",
+    "source": "example.jpg",
+    "label": "Flat Pop"
+  },
+  {
+    "id": "popart:mono",
+    "url": "/examples/popart-mono.webp",
+    "source": "example.jpg",
+    "label": "Mono Pop"
+  },
+  {
+    "id": "abstract:soft",
+    "url": "/examples/abstract-soft.webp",
+    "source": "example.jpg",
+    "label": "Soft Abstract"
+  },
+  {
+    "id": "abstract:sharp",
+    "url": "/examples/abstract-sharp.webp",
+    "source": "example.jpg",
+    "label": "Sharp Abstract"
+  },
+  {
+    "id": "pixelate:retro",
+    "url": "/examples/pixelate-retro.webp",
+    "source": "example.jpg",
+    "label": "Retro Pixelate"
+  },
+  {
+    "id": "pixelate:8bit",
+    "url": "/examples/pixelate-8bit.webp",
+    "source": "example.jpg",
+    "label": "8-Bit Pixelate"
+  },
+  {
+    "id": "pixelate:micro",
+    "url": "/examples/pixelate-micro.webp",
+    "source": "example.jpg",
+    "label": "Micro Pixelate"
+  },
+  {
+    "id": "pixelate:poster",
+    "url": "/examples/pixelate-poster.webp",
+    "source": "example.jpg",
+    "label": "Pixel Poster"
+  },
+  {
+    "id": "mosaic:tile",
+    "url": "/examples/mosaic-tile.webp",
+    "source": "example.jpg",
+    "label": "Tile Mosaic"
+  },
+  {
+    "id": "mosaic:glass",
+    "url": "/examples/mosaic-glass.webp",
+    "source": "example.jpg",
+    "label": "Glass Mosaic"
+  },
+  {
+    "id": "mosaic:stone",
+    "url": "/examples/mosaic-stone.webp",
+    "source": "example.jpg",
+    "label": "Stone Mosaic"
+  },
+  {
+    "id": "duotone:cyan",
+    "url": "/examples/duotone-cyan.webp",
+    "source": "example.jpg",
+    "label": "Cyan Duotone"
+  },
+  {
+    "id": "duotone:magenta",
+    "url": "/examples/duotone-magenta.webp",
+    "source": "example.jpg",
+    "label": "Magenta Duotone"
+  },
+  {
+    "id": "duotone:amber",
+    "url": "/examples/duotone-amber.webp",
+    "source": "example.jpg",
+    "label": "Amber Duotone"
+  },
+  {
+    "id": "duotone:violet",
+    "url": "/examples/duotone-violet.webp",
+    "source": "example.jpg",
+    "label": "Violet Duotone"
+  },
+  {
+    "id": "duotone:forest",
+    "url": "/examples/duotone-forest.webp",
+    "source": "example.jpg",
+    "label": "Forest Duotone"
+  },
+  {
+    "id": "duotone:night",
+    "url": "/examples/duotone-night.webp",
+    "source": "example.jpg",
+    "label": "Night Duotone"
+  },
+  {
+    "id": "duotone:sepia",
+    "url": "/examples/duotone-sepia.webp",
+    "source": "example.jpg",
+    "label": "Sepia Duotone"
+  },
+  {
+    "id": "tritone:classic",
+    "url": "/examples/tritone-classic.webp",
+    "source": "example.jpg",
+    "label": "Classic Tritone"
+  },
+  {
+    "id": "vintage:film",
+    "url": "/examples/vintage-film.webp",
+    "source": "example.jpg",
+    "label": "Vintage Film"
+  },
+  {
+    "id": "vintage:print",
+    "url": "/examples/vintage-print.webp",
+    "source": "example.jpg",
+    "label": "Vintage Print"
+  },
+  {
+    "id": "vintage:camera",
+    "url": "/examples/vintage-camera.webp",
+    "source": "example.jpg",
+    "label": "Vintage Camera"
+  },
+  {
+    "id": "sepia:warm",
+    "url": "/examples/sepia-warm.webp",
+    "source": "example.jpg",
+    "label": "Warm Sepia"
+  },
+  {
+    "id": "sepia:old-paper",
+    "url": "/examples/sepia-old-paper.webp",
+    "source": "example.jpg",
+    "label": "Old Paper Sepia"
+  },
+  {
+    "id": "sepia:antique",
+    "url": "/examples/sepia-antique.webp",
+    "source": "example.jpg",
+    "label": "Antique Sepia"
+  },
+  {
+    "id": "sepia:soft",
+    "url": "/examples/sepia-soft.webp",
+    "source": "example.jpg",
+    "label": "Soft Sepia"
+  },
+  {
+    "id": "sepia:deep",
+    "url": "/examples/sepia-deep.webp",
+    "source": "example.jpg",
+    "label": "Deep Sepia"
+  },
+  {
+    "id": "antique:plate",
+    "url": "/examples/antique-plate.webp",
+    "source": "example.jpg",
+    "label": "Antique Plate"
+  },
+  {
+    "id": "aged-photo:fade",
+    "url": "/examples/aged-photo-fade.webp",
+    "source": "example.jpg",
+    "label": "Aged Photo"
+  },
+  {
+    "id": "lomo:cross",
+    "url": "/examples/lomo-cross.webp",
+    "source": "example.jpg",
+    "label": "Lomo Cross"
+  },
+  {
+    "id": "night:moonlight",
+    "url": "/examples/night-moonlight.webp",
+    "source": "example.jpg",
+    "label": "Moonlight Night"
+  },
+  {
+    "id": "night:deep-blue",
+    "url": "/examples/night-deep-blue.webp",
+    "source": "example.jpg",
+    "label": "Deep Blue Night"
+  },
+  {
+    "id": "night:street",
+    "url": "/examples/night-street.webp",
+    "source": "example.jpg",
+    "label": "Street Night"
+  },
+  {
+    "id": "night:fog",
+    "url": "/examples/night-fog.webp",
+    "source": "example.jpg",
+    "label": "Fog Night"
+  },
+  {
+    "id": "night:neon",
+    "url": "/examples/night-neon.webp",
+    "source": "example.jpg",
+    "label": "Neon Night"
+  },
+  {
+    "id": "twilight:dusk",
+    "url": "/examples/twilight-dusk.webp",
+    "source": "example.jpg",
+    "label": "Twilight Dusk"
+  },
+  {
+    "id": "sepia:standard",
+    "url": "/examples/sepia-standard.webp",
+    "source": "example.jpg",
+    "label": "Standard Sepia"
+  },
+  {
+    "id": "sepia:light",
+    "url": "/examples/sepia-light.webp",
+    "source": "example.jpg",
+    "label": "Light Sepia"
+  },
+  {
+    "id": "sepia:heavy",
+    "url": "/examples/sepia-heavy.webp",
+    "source": "example.jpg",
+    "label": "Heavy Sepia"
+  },
+  {
+    "id": "sepia:faded",
+    "url": "/examples/sepia-faded.webp",
+    "source": "example.jpg",
+    "label": "Faded Sepia"
+  },
+  {
+    "id": "sepia:print",
+    "url": "/examples/sepia-print.webp",
+    "source": "example.jpg",
+    "label": "Sepia Print"
+  },
+  {
+    "id": "night:streetlight",
+    "url": "/examples/night-streetlight.webp",
+    "source": "example.jpg",
+    "label": "Streetlight"
+  },
+  {
+    "id": "night:twilight",
+    "url": "/examples/night-twilight.webp",
+    "source": "example.jpg",
+    "label": "Twilight"
+  },
+  {
+    "id": "etching:soft",
+    "url": "/examples/etching-soft.webp",
+    "source": "example.jpg",
+    "label": "Soft Etching"
+  },
+  {
+    "id": "etching:sharp",
+    "url": "/examples/etching-sharp.webp",
+    "source": "example.jpg",
+    "label": "Sharp Etching"
+  },
+  {
+    "id": "etching:cross",
+    "url": "/examples/etching-cross.webp",
+    "source": "example.jpg",
+    "label": "Cross Etching"
+  },
+  {
+    "id": "etching:ink",
+    "url": "/examples/etching-ink.webp",
+    "source": "example.jpg",
+    "label": "Ink Etching"
+  },
+  {
+    "id": "vignette:soft",
+    "url": "/examples/vignette-soft.webp",
+    "source": "example.jpg",
+    "label": "Soft Vignette"
+  },
+  {
+    "id": "vignette:deep",
+    "url": "/examples/vignette-deep.webp",
+    "source": "example.jpg",
+    "label": "Deep Vignette"
+  },
+  {
+    "id": "vignette:focus",
+    "url": "/examples/vignette-focus.webp",
+    "source": "example.jpg",
+    "label": "Focus Vignette"
+  },
+  {
+    "id": "vignette:cinema",
+    "url": "/examples/vignette-cinema.webp",
+    "source": "example.jpg",
+    "label": "Cinema Vignette"
+  },
+  {
+    "id": "vignette:portrait",
+    "url": "/examples/vignette-portrait.webp",
+    "source": "example.jpg",
+    "label": "Portrait Vignette"
+  },
+  {
+    "id": "vignette:dramatic",
+    "url": "/examples/vignette-dramatic.webp",
+    "source": "example.jpg",
+    "label": "Dramatic Vignette"
+  },
+  {
+    "id": "swirl:gentle",
+    "url": "/examples/swirl-gentle.webp",
+    "source": "example.jpg",
+    "label": "Gentle Swirl"
+  },
+  {
+    "id": "swirl:storm",
+    "url": "/examples/swirl-storm.webp",
+    "source": "example.jpg",
+    "label": "Storm Swirl"
+  },
+  {
+    "id": "swirl:spiral",
+    "url": "/examples/swirl-spiral.webp",
+    "source": "example.jpg",
+    "label": "Spiral Swirl"
+  },
+  {
+    "id": "swirl:eddy",
+    "url": "/examples/swirl-eddy.webp",
+    "source": "example.jpg",
+    "label": "Eddy Swirl"
+  },
+  {
+    "id": "solarize:soft",
+    "url": "/examples/solarize-soft.webp",
+    "source": "example.jpg",
+    "label": "Soft Solarize"
+  },
+  {
+    "id": "solarize:mid",
+    "url": "/examples/solarize-mid.webp",
+    "source": "example.jpg",
+    "label": "Mid Solarize"
+  },
+  {
+    "id": "solarize:high",
+    "url": "/examples/solarize-high.webp",
+    "source": "example.jpg",
+    "label": "High Solarize"
+  },
+  {
+    "id": "chromatic:split",
+    "url": "/examples/chromatic-split.webp",
+    "source": "example.jpg",
+    "label": "Chromatic Split"
+  },
+  {
+    "id": "chromatic:prism",
+    "url": "/examples/chromatic-prism.webp",
+    "source": "example.jpg",
+    "label": "Chromatic Prism"
+  },
+  {
+    "id": "chromatic:rainbow",
+    "url": "/examples/chromatic-rainbow.webp",
+    "source": "example.jpg",
+    "label": "Chromatic Rainbow"
+  },
+  {
+    "id": "monochrome:ink",
+    "url": "/examples/monochrome-ink.webp",
+    "source": "example.jpg",
+    "label": "Monochrome Ink"
+  },
+  {
+    "id": "monochrome:graphite",
+    "url": "/examples/monochrome-graphite.webp",
+    "source": "example.jpg",
+    "label": "Monochrome Graphite"
+  },
+  {
+    "id": "monochrome:paper",
+    "url": "/examples/monochrome-paper.webp",
+    "source": "example.jpg",
+    "label": "Monochrome Paper"
+  },
+  {
+    "id": "emboss:light",
+    "url": "/examples/emboss-light.webp",
+    "source": "example.jpg",
+    "label": "Light Emboss"
+  },
+  {
+    "id": "emboss:deep",
+    "url": "/examples/emboss-deep.webp",
+    "source": "example.jpg",
+    "label": "Deep Emboss"
+  },
+  {
+    "id": "posterize:flat",
+    "url": "/examples/posterize-flat.webp",
+    "source": "example.jpg",
+    "label": "Flat Posterize"
+  },
+  {
+    "id": "posterize:comic",
+    "url": "/examples/posterize-comic.webp",
+    "source": "example.jpg",
+    "label": "Comic Posterize"
+  },
+  {
+    "id": "posterize:stencil",
+    "url": "/examples/posterize-stencil.webp",
+    "source": "example.jpg",
+    "label": "Stencil Posterize"
+  },
+  {
+    "id": "edge:trace",
+    "url": "/examples/edge-trace.webp",
+    "source": "example.jpg",
+    "label": "Edge Trace"
+  },
+  {
+    "id": "edge:outline",
+    "url": "/examples/edge-outline.webp",
+    "source": "example.jpg",
+    "label": "Edge Outline"
+  },
+  {
+    "id": "invert:negative",
+    "url": "/examples/invert-negative.webp",
+    "source": "example.jpg",
+    "label": "Negative Invert"
+  }
+]

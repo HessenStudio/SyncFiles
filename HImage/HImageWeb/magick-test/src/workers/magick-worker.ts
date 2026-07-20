@@ -1,6 +1,6 @@
 /// <reference lib="webworker" />
 
-import { initMagickEngine, readImageFromBlob, writeImageToBlob } from '../engine/magick-bridge';
+import { initMagickEngine, withImageFromBlob, writeImageToBlob } from '../engine/magick-bridge';
 import { runPipeline } from '../engine/pipeline-runner';
 import type { PipelineProgress, StyleDefinition, StyleParamValues, TranslationWarning } from '../engine/translation-types';
 import type { ImageCommand } from '../engine/translation-types';
@@ -29,20 +29,21 @@ scope.onmessage = async (event: MessageEvent<MagickWorkerRequest>) => {
   try {
     if (message.type === 'run') {
       await initMagickEngine();
-      const image = await readImageFromBlob(message.image);
-      const result = await runPipeline({
-        image,
-        preprocess: message.preprocess,
-        style: message.style,
-        params: message.params,
-        postprocess: message.postprocess,
-        onProgress: (progress) => {
-          scope.postMessage({ id: message.id, type: 'progress', progress } satisfies MagickWorkerResponse);
-        },
+      const { blob, warnings } = await withImageFromBlob(message.image, async (image) => {
+        const result = await runPipeline({
+          image,
+          preprocess: message.preprocess,
+          style: message.style,
+          params: message.params,
+          postprocess: message.postprocess,
+          onProgress: (progress) => {
+            scope.postMessage({ id: message.id, type: 'progress', progress } satisfies MagickWorkerResponse);
+          },
+        });
+        const out = await writeImageToBlob(result.image, message.outputFormat as any);
+        return { blob: out, warnings: result.warnings };
       });
-      const blob = await writeImageToBlob(result.image, message.outputFormat as any);
-      result.image.dispose();
-      scope.postMessage({ id: message.id, type: 'result', blob, warnings: result.warnings } satisfies MagickWorkerResponse);
+      scope.postMessage({ id: message.id, type: 'result', blob, warnings } satisfies MagickWorkerResponse);
     }
   } catch (error) {
     scope.postMessage({
@@ -52,4 +53,3 @@ scope.onmessage = async (event: MessageEvent<MagickWorkerRequest>) => {
     } satisfies MagickWorkerResponse);
   }
 };
-
